@@ -1,0 +1,277 @@
+/* ── Dashboard Components ────────────────────────────────── */
+
+/* Panel Overrides */
+.panel {
+  background: var(--gr-panel, var(--gr-bg2));
+  border: 1px solid var(--gr-border);
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--panel-radius, 8px);
+  font-family: var(--gr-font, 'Inter', sans-serif);
+}
+
+.panel.glass {
+  background: var(--gr-panel);
+  backdrop-filter: blur(12px);
+}
+
+.panel-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.panel-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--gr-text2);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.panel-link {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--gr-green);
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+
+/* ── Stat Bar ────────────────────────────────────────────── */
+.dashboard-stat-bar {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.stat-chip {
+  flex: 1;
+  background: var(--gr-bg3);
+  border: 1px solid var(--gr-border);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  border-radius: var(--panel-radius, 4px);
+}
+
+.stat-chip-label {
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--gr-text3);
+  letter-spacing: 0.1em;
+}
+
+.stat-chip-value {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--gr-text);
+}
+
+.stat-chip-value.green { color: var(--gr-green); }
+
+/* ── Training Schedule ───────────────────────────────────── */
+.training-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.training-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: var(--gr-bg3);
+  padding: 0.75rem;
+  border: 1px solid var(--gr-border);
+  border-radius: var(--panel-radius, 4px);
+  transition: border-color 0.2s;
+  cursor: pointer;
+}
+
+.training-item:hover {
+  border-color: var(--gr-green);
+}
+
+.training-date {
+  width: 48px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.training-month {
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  color: var(--gr-text3);
+  font-weight: 700;
+}
+
+.training-day {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--gr-text);
+}
+
+.training-info {
+  flex: 1;
+}
+
+.training-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--gr-text);
+  margin-bottom: 0.15rem;
+}
+
+.training-meta {
+  font-size: 0.65rem;
+  color: var(--gr-text3);
+}
+
+.training-meta em {
+  color: var(--gr-text2);
+  font-style: normal;
+}
+
+/* ── Scouting Pulse (Timeline) ───────────────────────────── */
+.pulse-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  position: relative;
+  padding-left: 1rem;
+}
+
+.pulse-timeline::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 5px;
+  bottom: 5px;
+  width: 1px;
+  background: var(--gr-border2);
+}
+
+.pulse-item {
+  position: relative;
+}
+
+.pulse-dot {
+  position: absolute;
+  left: -16px;
+  top: 4px;
+  width: 7px;
+  height: 7px;
+  background: var(--gr-bg);
+  border: 1px solid var(--gr-border2);
+  border-radius: 50%;
+  z-index: 1;
+}
+
+.pulse-dot.active {
+  background: var(--gr-green);
+  border-color: var(--gr-green);
+  box-shadow: 0 0 10px var(--gr-green);
+}
+
+.pulse-time {
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--gr-text3);
+  margin-bottom: 0.25rem;
+  display: block;
+}
+
+.pulse-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--gr-text);
+  margin-bottom: 0.25rem;
+}
+
+.pulse-desc {
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--gr-text2);
+}
+
+/* ── Tactical Table ──────────────────────────────────────── */
+.gr-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.gr-table th {
+  text-align: left;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  color: var(--gr-text3);
+  letter-spacing: 0.1em;
+  padding: 1rem;
+  border-bottom: 1px solid var(--gr-border);
+}
+
+.gr-table td {
+  padding: 1rem;
+  font-size: 0.75rem;
+  color: var(--gr-text2);
+  border-bottom: 1px solid var(--gr-border);
+}
+
+.gr-table tr:last-child td {
+  border-bottom: none;
+}
+
+.gr-table tr:hover td {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.cell-bold { color: var(--gr-text); font-weight: 700; }
+.cell-green { color: var(--gr-green); font-weight: 700; }
+
+/* ── Radar Chart ─────────────────────────────────────────── */
+.radar-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem 0;
+}
+
+.radar-labels {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.radar-label-item {
+  text-align: center;
+}
+
+.radar-label-name {
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  color: var(--gr-text3);
+  letter-spacing: 0.05em;
+  margin-bottom: 0.25rem;
+}
+
+.radar-label-val {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+}
+

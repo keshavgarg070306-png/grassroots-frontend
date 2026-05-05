@@ -1,0 +1,65 @@
+.system-pulse-ticker {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 28px;
+  background: rgba(0, 0, 0, 0.95);
+  border-top: 1px solid rgba(0, 255, 65, 0.1);
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
+  z-index: 9999;
+  font-family: 'JetBrains Mono', monospace;
+  overflow: hidden;
+  backdrop-filter: blur(5px);
+}
+
+.theme-scout .system-pulse-ticker {
+  border-top-color: rgba(0, 168, 255, 0.1);
+}
+
+.pulse-label {
+  font-size: 0.55rem;
+  font-weight: 800;
+  color: var(--gr-green);
+  background: rgba(0, 255, 65, 0.1);
+  padding: 0.2rem 0.5rem;
+  margin-right: 1.5rem;
+  border-radius: 2px;
+}
+
+.theme-scout .pulse-label {
+  color: var(--sc-blue);
+  background: rgba(0, 168, 255, 0.1);
+}
+
+.ticker-track {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ticker-content {
+  display: inline-block;
+}
+
+.pulse-event {
+  font-size: 0.6rem;
+  color: #444;
+  margin-right: 3rem;
+  letter-spacing: 1px;
+}
+
+.pulse-time {
+  font-size: 0.55rem;
+  color: #222;
+  margin-left: 1.5rem;
+}
+
+/* Ensure mobile layouts don't clash */
+@media (max-width: 768px) {
+  .system-pulse-ticker {
+    bottom: 64px; /* Above the mobile nav */
+  }
+}

@@ -1,0 +1,45 @@
+.talent-feed-container {
+  height: calc(100vh - var(--topbar-height) - 4rem);
+  width: 100%;
+  max-width: 500px; /* Standard phone aspect ratio width */
+  margin: 0 auto;
+  overflow: hidden;
+  position: relative;
+  border-radius: 20px;
+  background: #000;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 20px rgba(34, 255, 92, 0.1);
+}
+
+.reels-list {
+  height: 100%;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+.reels-list::-webkit-scrollbar {
+  display: none; /* Chrome, Safari and Opera */
+}
+
+/* Base styles for the layout if not already defined */
+:root {
+  --topbar-height: 70px;
+  --gr-green: #22ff5c;
+  --gr-green-dim: rgba(34, 255, 92, 0.15);
+  --gr-bg: #0a0a0a;
+  --gr-bg2: #111;
+  --gr-border: #222;
+  --gr-text: #fff;
+  --gr-text2: #ccc;
+  --gr-text3: #888;
+}
+
+@media (max-width: 768px) {
+  .talent-feed-container {
+    max-width: 100%;
+    height: calc(100vh - 100px);
+    border-radius: 0;
+  }
+}

@@ -1,0 +1,231 @@
+.scout-dashboard-split {
+  display: flex;
+  height: 100%;
+}
+
+/* --- Left Map Panel --- */
+.dashboard-map-panel {
+  width: 60%;
+  height: 100%;
+  position: relative;
+  background: #000;
+}
+
+.leaflet-full-height {
+  height: 100% !important;
+  width: 100% !important;
+}
+
+.panel-overlay-header {
+  position: absolute;
+  top: 1.5rem;
+  left: 1.5rem;
+  z-index: 500;
+  pointer-events: none;
+}
+
+.header-status {
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(5px);
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--sc-border);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: var(--sc-blue);
+  letter-spacing: 1px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--sc-blue);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--sc-blue);
+}
+
+.pulsing {
+  animation: sc-pulse 2s infinite;
+}
+
+@keyframes sc-pulse {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.5; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* --- Map Pin --- */
+.glow-pin {
+  width: 12px;
+  height: 12px;
+  background: #00ff41;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 15px #00ff41;
+}
+
+/* --- Right Data Panel --- */
+.dashboard-data-panel {
+  width: 40%;
+  height: 100%;
+  background: #080810;
+  border-left: 1px solid var(--sc-border);
+  overflow-y: auto;
+}
+
+.data-panel-inner {
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.filter-block {
+  padding: 1.5rem;
+  background: #0f0f1a;
+}
+
+.filter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.filter-header h3 {
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.result-count {
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: var(--sc-blue);
+  background: var(--sc-blue-dim);
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.sc-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sc-input-group label {
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.sc-input-group select {
+  background: #05050a;
+  border: 1px solid var(--sc-border);
+  color: #fff;
+  padding: 0.6rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.sc-input-group select:focus {
+  border-color: var(--sc-blue);
+  outline: none;
+}
+
+.full-width {
+  width: 100%;
+  justify-content: center;
+}
+
+/* --- Athlete Grid --- */
+.scout-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+.athlete-card-intel {
+  padding: 1.25rem;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.athlete-brief h4 {
+  font-size: 0.95rem;
+  margin-bottom: 0.25rem;
+}
+
+.athlete-avatar {
+  width: 32px;
+  height: 32px;
+  background: #222;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--sc-blue);
+}
+
+.card-mid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.meta-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: #888;
+}
+
+.card-actions {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 0.75rem;
+}
+
+.sc-btn-primary.mini, .sc-btn-outline.mini {
+  padding: 0.5rem;
+  font-size: 0.75rem;
+  justify-content: center;
+}
+
+.empty-state-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 5rem 0;
+  text-align: center;
+  color: #444;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+}

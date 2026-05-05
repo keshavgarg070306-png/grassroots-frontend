@@ -1,0 +1,102 @@
+.tactical-bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: #020205;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Micro-Dot Matrix (Cleaner than full grid) */
+.bg-dot-matrix {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 30px 30px;
+  opacity: 0.5;
+}
+
+.tactical-bg-layer.theme-athlete .bg-dot-matrix {
+  background-image: radial-gradient(rgba(0, 255, 65, 0.03) 1px, transparent 1px);
+}
+
+.tactical-bg-layer.theme-scout .bg-dot-matrix {
+  background-image: radial-gradient(rgba(0, 168, 255, 0.03) 1px, transparent 1px);
+}
+
+/* Ambient Glow Blobs */
+.bg-blobs {
+  position: absolute;
+  inset: 0;
+  filter: blur(100px);
+  opacity: 0.15;
+}
+
+.blob {
+  position: absolute;
+  width: 50vw;
+  height: 50vw;
+  border-radius: 50%;
+}
+
+.tactical-bg-layer.theme-athlete .blob {
+  background: radial-gradient(circle, rgba(0, 255, 65, 0.4), transparent 70%);
+}
+
+.tactical-bg-layer.theme-scout .blob {
+  background: radial-gradient(circle, rgba(0, 168, 255, 0.4), transparent 70%);
+}
+
+.b1 { top: -10%; left: -10%; animation: blob-float 20s infinite alternate; }
+.b2 { bottom: -10%; right: -10%; animation: blob-float 25s infinite alternate-reverse; }
+
+@keyframes blob-float {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(100px, 50px) scale(1.2); }
+}
+
+/* Refined Scan Line */
+.bg-scan-line {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+  animation: scan-move 8s linear infinite;
+}
+
+.bg-noise {
+  position: absolute;
+  inset: 0;
+  background-image: url('https://grainy-gradients.vercel.app/noise.svg');
+  opacity: 0.03;
+  mix-blend-mode: overlay;
+}
+
+/* Floating Interactive Nodes */
+.node {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: #fff;
+  border-radius: 50%;
+  opacity: 0.2;
+}
+
+.tactical-bg-layer.theme-athlete .node { background: #00ff41; box-shadow: 0 0 10px #00ff41; }
+.tactical-bg-layer.theme-scout .node { background: #00a8ff; box-shadow: 0 0 10px #00a8ff; }
+
+.n1 { top: 15%; left: 20%; animation: node-float 12s infinite linear; }
+.n2 { top: 45%; right: 25%; animation: node-float 18s infinite linear reverse; }
+.n3 { bottom: 20%; left: 15%; animation: node-float 15s infinite linear; }
+.n4 { bottom: 40%; right: 10%; animation: node-float 20s infinite linear reverse; }
+
+@keyframes node-float {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0.2; }
+  50% { transform: translateY(-50px) rotate(180deg); opacity: 0.4; }
+  100% { transform: translateY(0) rotate(360deg); opacity: 0.2; }
+}
+
+@keyframes scan-move {
+  0% { transform: translateY(-100vh); }
+  100% { transform: translateY(100vh); }
+}

@@ -1,0 +1,56 @@
+.skeleton {
+  background: #111;
+  background: linear-gradient(90deg, #111 25%, #1a1a2e 50%, #111 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 4px;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton-card {
+  background: #0a0a0a;
+  border: 1px solid #111;
+  border-radius: 12px;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.skeleton-line {
+  height: 12px;
+  background: #111;
+  background: linear-gradient(90deg, #111 25%, #1a1a2e 50%, #111 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 4px;
+}
+
+.skeleton-line.title { height: 20px; width: 60%; margin-bottom: 1rem; }
+.skeleton-line.text { width: 100%; }
+.skeleton-line.text.short { width: 40%; }
+
+.skeleton-hero {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 3rem;
+  background: #0a0a0a;
+  border-radius: 12px;
+}
+
+.skeleton-circle {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: #111;
+  background: linear-gradient(90deg, #111 25%, #1a1a2e 50%, #111 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.skeleton-group { flex: 1; display: flex; flex-direction: column; gap: 1rem; }

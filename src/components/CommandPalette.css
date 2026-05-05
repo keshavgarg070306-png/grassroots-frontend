@@ -1,0 +1,124 @@
+.command-palette-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(10px);
+  z-index: 10000;
+  display: flex;
+  justify-content: center;
+  padding-top: 10vh;
+}
+
+.command-palette-modal {
+  width: 100%;
+  max-width: 600px;
+  background: var(--gr-bg3);
+  border: 1px solid var(--gr-border2);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 50px 100px rgba(0,0,0,1);
+  height: fit-content;
+}
+
+.palette-search {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-bottom: 1px solid #111;
+}
+
+.palette-search input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #fff;
+  font-size: 1.1rem;
+}
+
+.esc-tag {
+  font-size: 0.6rem;
+  background: #111;
+  color: #444;
+  padding: 0.2rem 0.4rem;
+  border-radius: 4px;
+  border: 1px solid #222;
+}
+
+.palette-results {
+  max-height: 400px;
+  overflow-y: auto;
+  padding: 1rem;
+}
+
+.results-label {
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: #333;
+  letter-spacing: 1px;
+  margin-bottom: 1rem;
+  margin-left: 0.5rem;
+}
+
+.palette-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: #888;
+}
+
+.palette-item:hover {
+  background: rgba(0, 255, 65, 0.05);
+  color: #fff;
+}
+
+.palette-item:hover .item-icon {
+  color: var(--gr-green);
+}
+
+.item-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.9rem;
+}
+
+.item-icon {
+  color: #444;
+}
+
+.palette-empty {
+  padding: 2rem;
+  text-align: center;
+  color: #333;
+  font-family: monospace;
+  font-size: 0.8rem;
+}
+
+.palette-footer {
+  padding: 1rem 1.5rem;
+  background: #080808;
+  display: flex;
+  gap: 1.5rem;
+  border-top: 1px solid #111;
+}
+
+.footer-hint {
+  font-size: 0.65rem;
+  color: #444;
+}
+
+@media (max-width: 768px) {
+  .command-palette-modal {
+    width: 95%;
+    max-width: none;
+  }
+  .palette-search {
+    padding: 1rem;
+  }
+}

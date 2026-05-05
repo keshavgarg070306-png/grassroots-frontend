@@ -1,0 +1,227 @@
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #000;
+  background-image: 
+    radial-gradient(circle at 50% 50%, rgba(34, 255, 92, 0.05) 0%, transparent 50%),
+    url('https://images.unsplash.com/photo-1540747913346-19e3adbb17c3?q=80&w=2000&auto=format&fit=crop');
+  background-size: cover;
+  background-position: center;
+  background-blend-mode: overlay;
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-page::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: radial-gradient(circle at 50% 50%, transparent 0%, rgba(0,0,0,0.8) 100%);
+  z-index: 1;
+}
+
+.login-card {
+  width: 400px;
+  background: rgba(10, 10, 10, 0.85);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 20px;
+  padding: 3rem;
+  position: relative;
+  z-index: 10;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+.auth-logo-block {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.auth-logo-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 4px;
+}
+
+.auth-logo-subtitle {
+  font-size: 0.7rem;
+  color: var(--gr-green);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.login-form h2 {
+  font-size: 1.25rem;
+  color: #fff;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.auth-field {
+  margin-bottom: 1.5rem;
+}
+
+.auth-label {
+  display: block;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  color: #555;
+  margin-bottom: 0.75rem;
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+
+.auth-input-container {
+  position: relative;
+}
+
+.auth-input {
+  width: 100%;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  color: #fff;
+  font-family: 'Outfit', sans-serif;
+  transition: all 0.3s;
+}
+
+.auth-input:focus {
+  border-color: var(--gr-green);
+  background: rgba(255,255,255,0.05);
+  outline: none;
+}
+
+.btn-authenticate {
+  width: 100%;
+  background: var(--gr-green);
+  color: #000;
+  padding: 1rem;
+  border-radius: 8px;
+  border: none;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 800;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  cursor: pointer;
+  margin-top: 1rem;
+  transition: all 0.3s;
+}
+
+.btn-authenticate:hover {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(34, 255, 92, 0.2);
+}
+
+.auth-footer {
+  text-align: center;
+  margin-top: 2rem;
+  font-size: 0.85rem;
+  color: #444;
+}
+
+.auth-footer a {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+/* --- Register Page Split --- */
+.register-container {
+  display: flex;
+  min-height: 100vh;
+  background: #050505;
+}
+
+.register-visual {
+  flex: 1;
+  background-image: url('https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=2000&auto=format&fit=crop');
+  background-size: cover;
+  background-position: center;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: 4rem;
+}
+
+.register-visual::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: linear-gradient(transparent, #050505);
+}
+
+.visual-content {
+  position: relative;
+  z-index: 10;
+  max-width: 400px;
+}
+
+.visual-content h1 {
+  font-size: 3rem;
+  line-height: 1.1;
+  margin-bottom: 1.5rem;
+}
+
+.register-form-side {
+  width: 550px;
+  padding: 4rem;
+  overflow-y: auto;
+}
+
+.role-selector {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+}
+
+.role-card {
+  flex: 1;
+  background: #111;
+  border: 1px solid #222;
+  border-radius: 12px;
+  padding: 1.5rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.role-card.active {
+  border-color: var(--gr-green);
+  background: rgba(34, 255, 92, 0.05);
+}
+
+/* --- Mobile Responsive ( < 768px ) --- */
+@media (max-width: 768px) {
+  .login-card {
+    width: 90%;
+    padding: 2rem;
+  }
+
+  .auth-logo-title {
+    font-size: 1.8rem;
+  }
+
+  .register-container {
+    flex-direction: column;
+  }
+
+  .register-visual {
+    display: none;
+  }
+
+  .register-form-side {
+    width: 100%;
+    padding: 2rem;
+  }
+
+  .role-selector {
+    flex-direction: column;
+  }
+}
