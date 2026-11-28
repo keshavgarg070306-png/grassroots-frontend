@@ -107,6 +107,10 @@ export const scoutService = {
 
 export const userService = {
   getPublicProfile: (username) => api.get(`/api/users/profile/${username}`),
+  followUser: (userId) => api.post(`/api/users/${userId}/follow`),
+  unfollowUser: (userId) => api.delete(`/api/users/${userId}/follow`),
+  getFollowers: (userId) => api.get(`/api/users/${userId}/followers`),
+  getFollowing: (userId) => api.get(`/api/users/${userId}/following`),
 };
 
 export const reelService = {
