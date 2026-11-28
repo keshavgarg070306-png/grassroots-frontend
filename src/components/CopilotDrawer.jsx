@@ -239,7 +239,7 @@ export default function CopilotDrawer({ isOpen, onClose }) {
                   borderBottomRightRadius: msg.role === 'user' ? '4px' : '16px',
                   borderBottomLeftRadius: msg.role === 'assistant' ? '4px' : '16px',
                   background: msg.role === 'user' ? 'var(--gr-green)' : 'var(--gr-card-bg)',
-                  color: msg.role === 'user' ? '#ffffff' : 'var(--gr-text)',
+                  color: msg.role === 'user' ? '#000000' : 'var(--gr-text)',
                   fontWeight: msg.role === 'user' ? 600 : 400,
                   fontSize: '0.9rem',
                   lineHeight: 1.55,
@@ -405,7 +405,7 @@ export default function CopilotDrawer({ isOpen, onClose }) {
                 disabled={!input.trim() || loading}
                 style={{
                   background: input.trim() && !loading ? 'var(--gr-green)' : 'var(--gr-input-bg)',
-                  color: input.trim() && !loading ? '#ffffff' : 'var(--gr-text3)',
+                  color: input.trim() && !loading ? '#000000' : 'var(--gr-text3)',
                   border: '1px solid var(--gr-border)',
                   borderRadius: '12px',
                   padding: '0 1.25rem',

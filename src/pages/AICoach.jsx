@@ -189,7 +189,8 @@ export default function AICoach() {
                       <div style={{
                         background: msg.sender === 'user' ? 'var(--gr-green)' : 'var(--gr-input-bg)',
                         border: `1px solid ${msg.sender === 'user' ? 'transparent' : 'var(--gr-border)'}`,
-                        color: msg.sender === 'user' ? '#ffffff' : 'var(--gr-text)',
+                        color: msg.sender === 'user' ? '#000000' : 'var(--gr-text)',
+                        fontWeight: msg.sender === 'user' ? 600 : 400,
                         padding: '0.85rem 1.25rem',
                         borderRadius: '16px',
                         borderBottomRightRadius: msg.sender === 'user' ? '4px' : '16px',
@@ -287,7 +288,7 @@ export default function AICoach() {
                 disabled={!inputText.trim() || isTyping}
                 style={{
                   background: 'var(--gr-green)',
-                  color: '#ffffff',
+                  color: '#000000',
                   border: 'none',
                   borderRadius: '12px',
                   width: '48px',
