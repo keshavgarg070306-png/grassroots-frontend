@@ -18,7 +18,7 @@ const AthleteDashboard = lazy(() => import("./pages/AthleteDashboard"));
 const AthleteProfile = lazy(() => import("./pages/AthleteProfile"));
 const ScoutNetwork = lazy(() => import("./pages/ScoutNetwork"));
 const Settings = lazy(() => import("./pages/Settings"));
-const AIAnalysis = lazy(() => import("./pages/AIAnalysis"));
+const TalentFeed = lazy(() => import("./pages/TalentFeed"));
 const ScoutDashboard = lazy(() => import("./pages/ScoutDashboard"));
 const Prospects = lazy(() => import("./pages/Prospects"));
 const AthleteDetail = lazy(() => import("./pages/AthleteDetail"));
@@ -104,11 +104,13 @@ export default function App() {
                   <Route path="/athlete/profile" element={<ProtectedRoute role="ATHLETE"><PageTransition><AthleteProfile /></PageTransition></ProtectedRoute>} />
                   <Route path="/athlete/scout-network" element={<ProtectedRoute role="ATHLETE"><PageTransition><ScoutNetwork /></PageTransition></ProtectedRoute>} />
                   <Route path="/athlete/settings" element={<ProtectedRoute role="ATHLETE"><PageTransition><Settings /></PageTransition></ProtectedRoute>} />
-                  <Route path="/athlete/performance" element={<ProtectedRoute role="ATHLETE"><PageTransition><AIAnalysis /></PageTransition></ProtectedRoute>} />
+                  <Route path="/athlete/performance" element={<ProtectedRoute role="ATHLETE"><PageTransition><TalentFeed /></PageTransition></ProtectedRoute>} />
+                  <Route path="/athlete/feed" element={<ProtectedRoute role="ATHLETE"><PageTransition><TalentFeed /></PageTransition></ProtectedRoute>} />
                   <Route path="/athlete/coach" element={<ProtectedRoute role="ATHLETE"><PageTransition><AICoach /></PageTransition></ProtectedRoute>} />
 
                   {/* Scout Operations Ecosystem */}
                   <Route path="/scout/dashboard" element={<ProtectedRoute role="SCOUT"><PageTransition><ScoutDashboard /></PageTransition></ProtectedRoute>} />
+                  <Route path="/scout/feed" element={<ProtectedRoute role="SCOUT"><PageTransition><TalentFeed /></PageTransition></ProtectedRoute>} />
                   <Route path="/scout/prospects" element={<ProtectedRoute role="SCOUT"><PageTransition><Prospects /></PageTransition></ProtectedRoute>} />
                   <Route path="/scout/athlete/:id" element={<ProtectedRoute role="SCOUT"><PageTransition><AthleteDetail /></PageTransition></ProtectedRoute>} />
                   <Route path="/scout/stats" element={<ProtectedRoute role="SCOUT"><PageTransition><RadarStats /></PageTransition></ProtectedRoute>} />

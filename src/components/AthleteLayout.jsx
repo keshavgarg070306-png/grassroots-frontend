@@ -3,7 +3,7 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
 import { 
-  LayoutDashboard, User, Activity, 
+  LayoutDashboard, User, Activity, Flame,
   Shield, Settings, LogOut, Award, Bell,
   Search, MessageSquare, Sparkles, ChevronDown
 } from 'lucide-react';
@@ -58,7 +58,7 @@ export default function AthleteLayout({ children }) {
   const menuItems = [
     { name: 'Dashboard', path: '/athlete/dashboard', icon: <LayoutDashboard size={18} /> },
     { name: 'My Showcase', path: '/athlete/profile', icon: <User size={18} /> },
-    { name: 'Performance', path: '/athlete/performance', icon: <Activity size={18} /> },
+    { name: 'Talent Feed', path: '/athlete/performance', icon: <Flame size={18} /> },
     { name: 'AI Coach', path: '/athlete/coach', icon: <MessageSquare size={18} /> },
     { name: 'Scout Network', path: '/athlete/scout-network', icon: <Shield size={18} /> },
     { name: 'Settings', path: '/athlete/settings', icon: <Settings size={18} /> },

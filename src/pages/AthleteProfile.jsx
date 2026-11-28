@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Save, Video, MapPin, Trophy, Info, 
   Play, Globe, ShieldCheck, ChevronRight, Zap,
   Activity, Target, Timer, UploadCloud, AlertCircle, RefreshCw, 
-  Trash2, Heart, Download, User, CheckCircle2, Sparkles, Eye, Share2, Compass, Cpu, Check
+  Trash2, Heart, Download, User, CheckCircle2, Sparkles, Eye, Share2, Compass, Cpu, Check, Flame
 } from 'lucide-react';
 import AthleteLayout from '../components/AthleteLayout';
 import { athleteService, uploadService, reelService, scoutService, videoAnalysisService } from '../services/api';
@@ -15,6 +16,7 @@ import { useTheme } from '../context/ThemeContext';
 import './AthleteProfile.css';
 
 export default function AthleteProfile() {
+  const navigate = useNavigate();
   const { theme } = useTheme();
   const isHeritage = theme === 'heritage';
 
@@ -48,13 +50,6 @@ export default function AthleteProfile() {
   const [uploadState, setUploadState] = useState('IDLE');
   const [uploadError, setUploadError] = useState(null);
   
-  // AI Biomechanical Analysis Scanning State
-  const [analyzingReelId, setAnalyzingReelId] = useState(null);
-  const [analysisProgress, setAnalysisProgress] = useState(0);
-  const [analysisStatusText, setAnalysisStatusText] = useState('');
-  const [analyzedSuccessReelId, setAnalyzedSuccessReelId] = useState(null);
-  const [biomechanicalReport, setBiomechanicalReport] = useState(null);
-
   // Photo upload
   const [photoUploading, setPhotoUploading] = useState(false);
 
@@ -166,57 +161,6 @@ export default function AthleteProfile() {
     }
   };
 
-  // Real AI Video Biomechanical Extraction
-  const runAIVideoAnalysis = async (reel) => {
-    if (!reel) return;
-    setAnalyzingReelId(reel.id);
-    setAnalysisProgress(10);
-    setAnalysisStatusText('Initializing Computer Vision Pose Estimation...');
-
-    try {
-      await new Promise(r => setTimeout(r, 600));
-      setAnalysisProgress(35);
-      setAnalysisStatusText('Sampling video frames & tracking skeletal joint vectors...');
-
-      await new Promise(r => setTimeout(r, 800));
-      setAnalysisProgress(65);
-      setAnalysisStatusText(`Calibrating ${formData.sport} performance parameters...`);
-
-      await new Promise(r => setTimeout(r, 700));
-      setAnalysisProgress(85);
-      setAnalysisStatusText('Synthesizing biomechanical telemetry report...');
-
-      const { data: result } = await videoAnalysisService.analyzeVideo({
-        reelId: reel.id,
-        videoUrl: reel.videoUrl,
-        sport: formData.sport,
-        duration: 9.0,
-        motionEnergy: 0.94,
-        frameCount: 270
-      });
-
-      setBiomechanicalReport(result);
-      await fetchProfileAndData();
-
-      setAnalysisProgress(100);
-      setAnalysisStatusText(`Analysis Complete! ${formData.sport} Biomechanical Radar Synced.`);
-      setAnalyzedSuccessReelId(reel.id);
-
-      await new Promise(r => setTimeout(r, 1200));
-      setAnalyzingReelId(null);
-      setAnalysisProgress(0);
-      setAnalysisStatusText('');
-      setActiveTab('telemetry');
-    } catch (err) {
-      console.error("AI Analysis error:", err);
-      setAnalysisStatusText('AI Analysis encountered an anomaly.');
-      setTimeout(() => {
-        setAnalyzingReelId(null);
-        setAnalysisProgress(0);
-      }, 2000);
-    }
-  };
-
   const handleVideoUpload = async (e) => {
     e.preventDefault();
     if (!uploadFile) return;
@@ -230,7 +174,9 @@ export default function AthleteProfile() {
         setUploadProgress(progress);
       });
 
-      setUploadState('PROCESSING');
+      setUploadState('SUCCESS');
+      setUploadFile(null);
+      setUploadDesc('');
       
       if (profile?.id) {
         await fetchOwnReels(profile.id);
@@ -238,15 +184,9 @@ export default function AthleteProfile() {
         await fetchProfileAndData();
       }
 
-      setUploadState('SUCCESS');
-      setUploadFile(null);
-      setUploadDesc('');
-      
-      const newReelObj = { id: data.reelId || Date.now(), videoUrl: data.url, description: uploadDesc };
       setTimeout(() => {
         setUploadState('IDLE');
-        runAIVideoAnalysis(newReelObj);
-      }, 1200);
+      }, 2500);
 
     } catch (err) {
       console.error("Upload error:", err);
@@ -444,7 +384,7 @@ export default function AthleteProfile() {
             onClick={() => setActiveTab('reels')}
           >
             <Video size={18} />
-            <span>Reels & AI Analysis ({myReels.length})</span>
+            <span>Reels & Media Showcase ({myReels.length})</span>
           </button>
           <button 
             type="button" 
@@ -455,35 +395,6 @@ export default function AthleteProfile() {
             <span>Scout Attention Radar ({shortlistedScouts.length})</span>
           </button>
         </div>
-
-        {/* AI Scanner Live Banner */}
-        {analyzingReelId && (
-          <div style={{
-            background: 'rgba(0, 168, 255, 0.1)',
-            border: '1px solid #00a8ff',
-            padding: '1.25rem 1.5rem',
-            borderRadius: '14px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '0.75rem',
-            boxShadow: '0 0 20px rgba(0, 168, 255, 0.15)'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: '#00a8ff', fontWeight: 700, fontSize: '0.95rem' }}>
-                <Cpu size={20} className="spin" />
-                <span>AI COMPUTER VISION POSE & BIOMECHANICAL EXTRACTION</span>
-              </div>
-              <span style={{ color: '#00a8ff', fontFamily: 'Space Grotesk, monospace', fontWeight: 700 }}>{analysisProgress}%</span>
-            </div>
-            <div className="metric-progress-track" style={{ height: '8px', background: 'rgba(0, 168, 255, 0.2)' }}>
-              <div className="metric-progress-fill" style={{ width: `${analysisProgress}%`, background: '#00a8ff' }} />
-            </div>
-            <div style={{ fontSize: '0.8rem', color: 'var(--gr-text2)', display: 'flex', justifyContent: 'space-between' }}>
-              <span>{analysisStatusText}</span>
-              <span style={{ color: 'var(--gr-text3)' }}>Extracting {formData.sport} skeletal keypoints...</span>
-            </div>
-          </div>
-        )}
 
         {/* Feedback Banners */}
         {success && (
@@ -627,52 +538,6 @@ export default function AthleteProfile() {
                       {averageRating} / 100
                     </div>
                   </div>
-                </div>
-              </div>
-            )}
-
-            {/* Deep Biomechanical Breakdown Card */}
-            {biomechanicalReport && (
-              <div className="showcase-card" style={{ padding: '2rem' }}>
-                <div className="showcase-card-header" style={{ marginBottom: '1.5rem' }}>
-                  <h3 className="card-heading">
-                    <Sparkles size={20} color="var(--sport-color)" />
-                    <span>AI KINEMATIC & BIOMECHANICAL DIAGNOSTICS ({formData.sport.toUpperCase()})</span>
-                  </h3>
-                  <span style={{ color: 'var(--sport-color)', fontWeight: 700, fontSize: '0.85rem' }}>
-                    {biomechanicalReport.scoutTier}
-                  </span>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', marginBottom: '1.5rem' }}>
-                  {biomechanicalReport.kinematicParameters?.map((k, idx) => (
-                    <div key={idx} style={{
-                      background: 'var(--gr-input-bg)',
-                      border: '1px solid var(--gr-border)',
-                      borderRadius: '12px',
-                      padding: '1rem 1.25rem'
-                    }}>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--gr-text3)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{k.parameter}</div>
-                      <div style={{ fontSize: '1.4rem', fontFamily: 'Rajdhani', fontWeight: 800, color: 'var(--sport-color)', margin: '0.25rem 0' }}>
-                        {k.measuredValue}
-                      </div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--gr-text2)' }}>Ideal Window: {k.idealRange}</div>
-                    </div>
-                  ))}
-                </div>
-
-                <div style={{
-                  background: 'var(--gr-badge-bg)',
-                  border: '1px solid var(--gr-badge-border)',
-                  borderRadius: '14px',
-                  padding: '1.25rem 1.5rem'
-                }}>
-                  <h4 style={{ margin: '0 0 0.5rem 0', color: 'var(--sport-color)', fontSize: '0.95rem', fontWeight: 700 }}>
-                    AI Tactical Coach Critique
-                  </h4>
-                  <p style={{ margin: 0, color: 'var(--gr-text)', fontSize: '0.88rem', lineHeight: 1.6 }}>
-                    {biomechanicalReport.aiCoachCritique}
-                  </p>
                 </div>
               </div>
             )}
@@ -826,7 +691,7 @@ export default function AthleteProfile() {
                       {uploadFile ? uploadFile.name : 'Select or Drag & Drop Match Footage'}
                     </h4>
                     <p style={{ margin: '0.25rem 0 0 0', color: 'var(--gr-text3)', fontSize: '0.8rem' }}>
-                      MP4, MOV, WebM up to 50MB • Auto AI Biomechanical Telemetry Scan
+                      MP4, MOV, WebM up to 100MB • Published directly to Talent Discovery Feed
                     </p>
                   </div>
                 </label>
@@ -854,14 +719,14 @@ export default function AthleteProfile() {
                 {uploadState === 'PROCESSING' && (
                   <div style={{ color: 'var(--sport-color)', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                     <RefreshCw size={16} className="spin" />
-                    <span>Encoding video & launching AI Pose Estimation Scan...</span>
+                    <span>Publishing reel to Scout & Athlete Discovery Feed...</span>
                   </div>
                 )}
 
                 {uploadState === 'SUCCESS' && (
                   <div style={{ color: 'var(--gr-green)', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                     <CheckCircle2 size={16} />
-                    <span>Reel published! AI Biomechanical scanning initiated...</span>
+                    <span>Reel published! Now live on the Talent Feed for scouts.</span>
                   </div>
                 )}
 
@@ -878,7 +743,7 @@ export default function AthleteProfile() {
                   style={{ alignSelf: 'flex-start' }}
                 >
                   <Video size={18} />
-                  <span>Publish Reel & Run AI Scan</span>
+                  <span>Publish Reel to Talent Feed</span>
                 </button>
               </form>
             </div>
@@ -942,13 +807,12 @@ export default function AthleteProfile() {
 
                           <button
                             type="button"
-                            onClick={() => runAIVideoAnalysis(reel)}
-                            disabled={analyzingReelId === reel.id}
+                            onClick={() => navigate('/athlete/performance')}
                             style={{
                               flex: 1.2,
-                              background: analyzedSuccessReelId === reel.id ? 'var(--gr-badge-bg)' : 'var(--sport-color)',
-                              border: analyzedSuccessReelId === reel.id ? '1px solid var(--gr-badge-border)' : 'none',
-                              color: analyzedSuccessReelId === reel.id ? 'var(--gr-green)' : '#fff',
+                              background: 'var(--gr-badge-bg)',
+                              border: '1px solid var(--gr-badge-border)',
+                              color: 'var(--gr-green)',
                               borderRadius: '8px',
                               padding: '0.5rem 0.75rem',
                               fontSize: '0.75rem',
@@ -960,22 +824,8 @@ export default function AthleteProfile() {
                               gap: '0.35rem'
                             }}
                           >
-                            {analyzingReelId === reel.id ? (
-                              <>
-                                <RefreshCw size={14} className="spin" />
-                                <span>Scanning...</span>
-                              </>
-                            ) : analyzedSuccessReelId === reel.id ? (
-                              <>
-                                <Check size={14} />
-                                <span>Scan Synced</span>
-                              </>
-                            ) : (
-                              <>
-                                <Cpu size={14} />
-                                <span>Run AI Scan</span>
-                              </>
-                            )}
+                            <Flame size={14} />
+                            <span>View on Feed</span>
                           </button>
                         </div>
                       </div>

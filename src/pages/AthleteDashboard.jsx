@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { 
   Eye, Target, Star, ChevronRight, 
   Activity, Zap, User, AlertCircle, RefreshCw,
-  Video, ShieldCheck, ArrowUpRight, Award, MessageSquare, Play, CheckCircle2, Sparkles, MapPin, Compass
+  Video, ShieldCheck, ArrowUpRight, Award, MessageSquare, Play, CheckCircle2, Sparkles, MapPin, Compass, Flame
 } from 'lucide-react';
 import AthleteLayout, { formatDisplayName } from '../components/AthleteLayout';
 import { athleteService, reelService, scoutService } from '../services/api';
@@ -290,7 +290,7 @@ export default function AthleteDashboard() {
                   READY TO ENTER THE RECRUITMENT RADAR?
                 </h3>
                 <p style={{ color: 'var(--gr-text3)', fontSize: '0.9rem', maxWidth: '500px', margin: '0 auto 1.5rem', lineHeight: 1.6 }}>
-                  Upload your genuine match highlight or training video to activate AI pose telemetry and appear directly in scout discovery feeds.
+                  Upload your genuine match highlight or training video to publish your showcase reel and appear directly in scout discovery feeds.
                 </p>
                 <button 
                   className="os-btn-primary" 
@@ -315,15 +315,15 @@ export default function AthleteDashboard() {
 
                 <div className="os-card" style={{ background: 'var(--gr-card-bg)', border: '1px solid var(--gr-card-border)', borderRadius: '18px', padding: '2rem', display: 'flex', flexDirection: 'column', gap: '1.25rem', boxShadow: 'var(--gr-shadow-sm)' }}>
                   <h3 style={{ margin: 0, fontFamily: 'Rajdhani', fontSize: '1.25rem', fontWeight: 800, color: 'var(--gr-text)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <Sparkles size={18} color="var(--gr-green)" />
-                    <span>AI SCOUTING COPILOT</span>
+                    <Flame size={18} color="var(--gr-green)" />
+                    <span>TALENT DISCOVERY FEED</span>
                   </h3>
                   <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--gr-text3)', lineHeight: 1.6 }}>
-                    Your published reels are ready for biomechanical questioning in the AI Video Analyzer.
+                    Explore trending match reels from grassroots athletes across India, get inspired, and track scout engagement.
                   </p>
                   <button className="os-btn-primary" onClick={() => navigate('/athlete/performance')}>
-                    <MessageSquare size={16} />
-                    <span>Launch AI Video Chatbot</span>
+                    <Flame size={16} />
+                    <span>Explore Talent Feed</span>
                   </button>
                 </div>
               </div>

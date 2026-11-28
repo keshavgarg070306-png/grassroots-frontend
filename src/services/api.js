@@ -109,4 +109,13 @@ export const notificationService = {
   markAsRead: (id) => api.post(`/api/notifications/${id}/read`),
 };
 
+export const trialService = {
+  createTrial: (data) => api.post('/api/trials', data),
+  getMyScoutTrials: (status) => api.get('/api/trials/scout', { params: { status } }),
+  cancelTrial: (id, data) => api.patch(`/api/trials/${id}/cancel`, data),
+  completeTrial: (id) => api.patch(`/api/trials/${id}/complete`),
+  approveReschedule: (id) => api.patch(`/api/trials/${id}/reschedule/approve`),
+  rejectReschedule: (id) => api.patch(`/api/trials/${id}/reschedule/reject`),
+};
+
 export default api;

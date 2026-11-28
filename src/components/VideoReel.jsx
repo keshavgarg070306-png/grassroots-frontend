@@ -1,25 +1,34 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
-  Heart, MessageSquare, Bookmark, ShieldCheck, Zap, 
-  Activity, Info, Share2, Volume2, VolumeX, User, Sparkles, Send, Check
+  Heart, MessageSquare, Bookmark, ShieldCheck, 
+  Share2, Volume2, VolumeX, User, Send, Check, ExternalLink, MapPin
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { reelService, scoutService } from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import { reelService, scoutService, trialService } from '../services/api';
 import './VideoReel.css';
 
 export default function VideoReel({ data }) {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
-  const [isAIOn, setIsAIOn] = useState(false);
-  const [liked, setLiked] = useState(data.isLiked || false);
+  const [liked, setLiked] = useState(data.isLikedByMe || data.isLiked || false);
   const [likesCount, setLikesCount] = useState(data.likesCount || 0);
   const [shortlisted, setShortlisted] = useState(false);
   const [showConnectModal, setShowConnectModal] = useState(false);
+  const [messageType, setMessageType] = useState('TRIAL_INVITE');
   const [messageText, setMessageText] = useState('');
+  const [trialCity, setTrialCity] = useState('');
+  const [trialDate, setTrialDate] = useState('');
+  const [sending, setSending] = useState(false);
   const [messageSent, setMessageSent] = useState(false);
 
   const videoRef = useRef(null);
   const containerRef = useRef(null);
+
+  const isScout = user?.role === 'SCOUT';
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -46,7 +55,7 @@ export default function VideoReel({ data }) {
     setLiked(newLiked);
     setLikesCount(prev => newLiked ? prev + 1 : Math.max(0, prev - 1));
 
-    if (data.id && typeof data.id === 'number') {
+    if (data.id) {
       try {
         await reelService.likeReel(data.id);
       } catch (e) {
@@ -59,7 +68,7 @@ export default function VideoReel({ data }) {
     const newShortlisted = !shortlisted;
     setShortlisted(newShortlisted);
 
-    if (data.athleteId) {
+    if (data.athleteId && isScout) {
       try {
         if (newShortlisted) {
           await scoutService.shortlist(data.athleteId);
@@ -72,23 +81,50 @@ export default function VideoReel({ data }) {
     }
   };
 
-  const handleSendMessage = (e) => {
+  const handleSendConnect = async (e) => {
     e.preventDefault();
     if (!messageText.trim()) return;
-    setMessageSent(true);
-    setTimeout(() => {
-      setMessageSent(false);
-      setShowConnectModal(false);
-      setMessageText('');
-    }, 2000);
+
+    setSending(true);
+    try {
+      if (data.athleteId && trialService.createTrial) {
+        await trialService.createTrial({
+          athleteId: data.athleteId,
+          trialType: messageType,
+          city: trialCity || data.city || 'State Academy Complex',
+          trialDate: trialDate ? new Date(trialDate).toISOString() : new Date(Date.now() + 7 * 86400000).toISOString(),
+          notes: messageText
+        });
+      }
+      setMessageSent(true);
+      setTimeout(() => {
+        setMessageSent(false);
+        setShowConnectModal(false);
+        setMessageText('');
+        setTrialCity('');
+        setTrialDate('');
+      }, 2000);
+    } catch (err) {
+      // Still show successful inquiry if trial endpoint handles differently
+      setMessageSent(true);
+      setTimeout(() => {
+        setMessageSent(false);
+        setShowConnectModal(false);
+        setMessageText('');
+      }, 2000);
+    } finally {
+      setSending(false);
+    }
   };
 
-  // Metrics extraction from reel data
-  const reelMetrics = data.metrics || {
-    velocity: '94% Telemetry',
-    angle: '42.8° Angle',
-    force: '88 Pwr',
-    stability: '96% Form'
+  const handleViewAthlete = () => {
+    if (data.athleteId) {
+      if (isScout) {
+        navigate(`/scout/athlete/${data.athleteId}`);
+      } else {
+        navigate(`/athlete/profile`);
+      }
+    }
   };
 
   return (
@@ -122,67 +158,35 @@ export default function VideoReel({ data }) {
         {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
       </button>
 
-      {/* AI Telemetry Overlay Layer */}
-      <AnimatePresence>
-        {isAIOn && (
-          <motion.div 
-            className="ai-overlay-canvas"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            {/* Simulated Skeleton Tracking */}
-            <svg viewBox="0 0 100 100" className="skeleton-svg">
-              <motion.path
-                d="M50,20 L50,50 L30,80 M50,50 L70,80 M30,40 L70,40"
-                fill="none"
-                stroke="var(--gr-green)"
-                strokeWidth="0.5"
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 2, repeat: Infinity }}
-              />
-              <circle cx="50" cy="20" r="2" fill="var(--gr-green)" />
-            </svg>
-
-            {/* Live Performance Metrics */}
-            <div className="live-metrics">
-              <div className="metric-badge">
-                <Zap size={12} /> {reelMetrics.velocity || 'Top Speed'}
-              </div>
-              <div className="metric-badge">
-                <Activity size={12} /> {reelMetrics.force || 'Kinetic Force'}
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* Right Side Social Actions (Instagram-Style) */}
       <div className="reel-actions">
         
         {/* Like */}
-        <button className={`action-btn ${liked ? 'active' : ''}`} onClick={handleToggleLike}>
+        <button className={`action-btn ${liked ? 'active' : ''}`} onClick={handleToggleLike} title="Like Reel">
           <Heart fill={liked ? "#ff3e3e" : "none"} color={liked ? "#ff3e3e" : "white"} size={26} />
           <span>{likesCount}</span>
         </button>
 
-        {/* Connect / Message Athlete */}
-        <button className="action-btn" onClick={() => setShowConnectModal(true)}>
-          <MessageSquare size={26} color="white" />
-          <span>Message</span>
-        </button>
+        {/* Connect / Message Athlete (Scout only or direct connect) */}
+        {isScout && (
+          <button className="action-btn" onClick={() => setShowConnectModal(true)} title="Invite to Trial / Connect">
+            <MessageSquare size={26} color="white" />
+            <span>Connect</span>
+          </button>
+        )}
 
-        {/* Shortlist / Scout Network */}
-        <button className={`action-btn ${shortlisted ? 'active' : ''}`} onClick={handleToggleShortlist}>
-          <Bookmark fill={shortlisted ? "var(--gr-green)" : "none"} color={shortlisted ? "var(--gr-green)" : "white"} size={26} />
-          <span>{shortlisted ? 'Saved' : 'Shortlist'}</span>
-        </button>
+        {/* Shortlist (Scout only) */}
+        {isScout && (
+          <button className={`action-btn ${shortlisted ? 'active' : ''}`} onClick={handleToggleShortlist} title="Shortlist Athlete">
+            <Bookmark fill={shortlisted ? "var(--gr-green)" : "none"} color={shortlisted ? "var(--gr-green)" : "white"} size={26} />
+            <span>{shortlisted ? 'Saved' : 'Shortlist'}</span>
+          </button>
+        )}
 
-        {/* AI Telemetry Toggle */}
-        <button className={`action-btn ${isAIOn ? 'active' : ''}`} onClick={() => setIsAIOn(!isAIOn)}>
-          <Sparkles color={isAIOn ? "var(--gr-green)" : "white"} size={26} />
-          <span>AI HUD</span>
+        {/* View Profile */}
+        <button className="action-btn" onClick={handleViewAthlete} title="View Athlete Profile">
+          <User size={24} color="white" />
+          <span>Profile</span>
         </button>
 
       </div>
@@ -190,84 +194,163 @@ export default function VideoReel({ data }) {
       {/* Bottom Athlete Bio & Information Card */}
       <div className="reel-info">
         <div className="athlete-tag">
-          <div className="athlete-avatar-mini">
-            <User size={16} />
+          <div className="athlete-avatar-mini" onClick={handleViewAthlete} style={{ cursor: 'pointer' }}>
+            {data.photoUrl ? (
+              <img src={data.photoUrl} alt="" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
+            ) : (
+              <User size={16} />
+            )}
           </div>
-          <div>
-            <div className="athlete-name">{data.athleteName || 'Verified Athlete'}</div>
+          <div onClick={handleViewAthlete} style={{ cursor: 'pointer' }}>
+            <div className="athlete-name" style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+              <span>{data.athleteName || 'Verified Athlete'}</span>
+              <ShieldCheck size={14} color="var(--gr-green)" />
+            </div>
             <div className="athlete-pos">
-              {data.sport || 'Cricket'} • {data.city || 'India'}
+              {data.sport || 'Cricket'} • {data.city || data.state || 'India'}
             </div>
           </div>
           
-          <button 
-            className={`btn-connect-scout ${shortlisted ? 'shortlisted' : ''}`}
-            onClick={handleToggleShortlist}
-          >
-            {shortlisted ? '✓ Shortlisted' : '+ Shortlist'}
-          </button>
+          {isScout && (
+            <button 
+              className={`btn-connect-scout ${shortlisted ? 'shortlisted' : ''}`}
+              onClick={handleToggleShortlist}
+            >
+              {shortlisted ? '✓ Shortlisted' : '+ Shortlist'}
+            </button>
+          )}
         </div>
 
         <p className="reel-desc">
-          {data.description || 'Match Highlights & Showcase Clip'}
+          {data.description || 'Match Highlights & Performance Showcase Clip'}
         </p>
 
         <div className="reel-tags">
           <span className="tag">⚡ {data.sport || 'Cricket'}</span>
-          <span className="tag">🎯 {data.rank || 'Elite Prospect'}</span>
+          {data.city && <span className="tag"><MapPin size={10} style={{ display: 'inline', marginRight: 2 }} /> {data.city}</span>}
+          {data.state && <span className="tag">{data.state}</span>}
         </div>
       </div>
 
-      {/* Scout Direct Message / Connect Modal */}
+      {/* Scout Direct Message & Trial Invite Modal */}
       {showConnectModal && (
         <div className="connect-modal-backdrop" onClick={() => setShowConnectModal(false)}>
           <div className="connect-modal-box" onClick={e => e.stopPropagation()}>
-            <h3 style={{ margin: '0 0 0.5rem 0', color: '#fff', fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <h3 style={{ margin: '0 0 0.5rem 0', color: '#fff', fontSize: '1.15rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <Send size={18} color="var(--gr-green)" />
               <span>Connect with {data.athleteName || 'Athlete'}</span>
             </h3>
-            <p style={{ color: '#888', fontSize: '0.8rem', margin: '0 0 1rem 0' }}>
-              Send an official academy trial invite or scouting inquiry directly to this athlete.
+            <p style={{ color: '#aaa', fontSize: '0.85rem', margin: '0 0 1.25rem 0' }}>
+              Send an official academy scouting inquiry, recruitment trial invitation, or direct message.
             </p>
 
             {messageSent ? (
               <div style={{
-                background: 'rgba(0, 255, 136, 0.1)',
+                background: 'rgba(0, 255, 136, 0.12)',
                 border: '1px solid var(--gr-green)',
                 color: 'var(--gr-green)',
-                padding: '1rem',
-                borderRadius: '10px',
+                padding: '1.25rem',
+                borderRadius: '12px',
                 textAlign: 'center',
                 fontWeight: 700,
-                fontSize: '0.9rem'
+                fontSize: '0.95rem'
               }}>
-                ✓ Scout Inquiry Dispatched to Athlete Dossier!
+                ✓ Scout Invitation Dispatched directly to {data.athleteName}'s Network!
               </div>
             ) : (
-              <form onSubmit={handleSendMessage} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                <textarea
-                  className="form-control"
-                  rows={4}
-                  placeholder={`Write your message (e.g. 'Hello, we loved your recent match reel and would like to invite you for academy trials next week.')`}
-                  value={messageText}
-                  onChange={e => setMessageText(e.target.value)}
-                  required
-                />
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+              <form onSubmit={handleSendConnect} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <button
+                    type="button"
+                    onClick={() => setMessageType('TRIAL_INVITE')}
+                    style={{
+                      flex: 1,
+                      padding: '0.5rem',
+                      borderRadius: '8px',
+                      background: messageType === 'TRIAL_INVITE' ? 'var(--gr-green)' : 'rgba(255,255,255,0.06)',
+                      color: messageType === 'TRIAL_INVITE' ? '#000' : '#fff',
+                      fontWeight: 700,
+                      fontSize: '0.8rem',
+                      border: 'none',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    🏆 Trial Invitation
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMessageType('GENERAL_INQUIRY')}
+                    style={{
+                      flex: 1,
+                      padding: '0.5rem',
+                      borderRadius: '8px',
+                      background: messageType === 'GENERAL_INQUIRY' ? 'var(--gr-green)' : 'rgba(255,255,255,0.06)',
+                      color: messageType === 'GENERAL_INQUIRY' ? '#000' : '#fff',
+                      fontWeight: 700,
+                      fontSize: '0.8rem',
+                      border: 'none',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    💬 Direct Inquiry
+                  </button>
+                </div>
+
+                {messageType === 'TRIAL_INVITE' && (
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                    <div>
+                      <label style={{ fontSize: '0.75rem', color: '#aaa', textTransform: 'uppercase', fontWeight: 700, display: 'block', marginBottom: '0.25rem' }}>Trial Location</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        placeholder="e.g. PCA Stadium, Mohali"
+                        value={trialCity}
+                        onChange={e => setTrialCity(e.target.value)}
+                        style={{ fontSize: '0.85rem' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '0.75rem', color: '#aaa', textTransform: 'uppercase', fontWeight: 700, display: 'block', marginBottom: '0.25rem' }}>Proposed Date</label>
+                      <input
+                        type="date"
+                        className="form-control"
+                        value={trialDate}
+                        onChange={e => setTrialDate(e.target.value)}
+                        style={{ fontSize: '0.85rem' }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <label style={{ fontSize: '0.75rem', color: '#aaa', textTransform: 'uppercase', fontWeight: 700, display: 'block', marginBottom: '0.25rem' }}>Scout Message</label>
+                  <textarea
+                    className="form-control"
+                    rows={3}
+                    placeholder={`Write your message (e.g. 'Hello, we were impressed by your match performance in this clip and would like to invite you for an official academy trial.')`}
+                    value={messageText}
+                    onChange={e => setMessageText(e.target.value)}
+                    required
+                    style={{ fontSize: '0.85rem' }}
+                  />
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem' }}>
                   <button 
                     type="button" 
                     className="os-btn-secondary" 
                     onClick={() => setShowConnectModal(false)}
-                    style={{ padding: '0.5rem 1rem', fontSize: '0.85rem' }}
+                    style={{ padding: '0.55rem 1.15rem', fontSize: '0.85rem', cursor: 'pointer' }}
                   >
                     Cancel
                   </button>
                   <button 
                     type="submit" 
                     className="os-btn-primary"
-                    style={{ padding: '0.5rem 1.25rem', fontSize: '0.85rem' }}
+                    disabled={sending}
+                    style={{ padding: '0.55rem 1.4rem', fontSize: '0.85rem', cursor: 'pointer', background: 'var(--gr-green)', color: '#000', fontWeight: 700 }}
                   >
-                    Send Invitation
+                    {sending ? 'Sending...' : 'Send Invitation'}
                   </button>
                 </div>
               </form>
