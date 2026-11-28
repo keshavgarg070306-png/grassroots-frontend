@@ -326,7 +326,7 @@ export default function AthleteProfile() {
                   </div>
                   <div className="athlete-meta-item">
                     <Trophy size={14} color="var(--sport-color)" />
-                    <span>Rank Tier: {biomechanicalReport?.scoutTier || (hasRecordedMetrics ? 'Active Prospect' : 'Uncalibrated (Upload Reel)')}</span>
+                    <span>Status: {hasRecordedMetrics ? 'Active Prospect' : 'Verified Athlete'}</span>
                   </div>
                   <div className="athlete-meta-item">
                     <Eye size={14} color="var(--sport-color)" />
