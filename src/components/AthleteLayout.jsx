@@ -58,6 +58,7 @@ export default function AthleteLayout({ children }) {
     { name: 'My Showcase', path: '/athlete/profile', icon: <User size={18} /> },
     { name: 'Talent Feed', path: '/athlete/performance', icon: <Flame size={18} /> },
     { name: 'Scout Network', path: '/athlete/scout-network', icon: <Shield size={18} /> },
+    { name: 'Messages', path: '/athlete/messages', icon: <MessageSquare size={18} /> },
     { name: 'Settings', path: '/athlete/settings', icon: <Settings size={18} /> },
   ];
 

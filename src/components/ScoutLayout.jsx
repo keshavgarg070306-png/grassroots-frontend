@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
 import { 
   Users, Search, BarChart3, Settings, 
-  LogOut, Radar, Bell, SearchCode, Shield, Award, Sparkles, Flame
+  LogOut, Radar, Bell, SearchCode, Shield, Award, Sparkles, Flame, MessageSquare
 } from 'lucide-react';
 import './ScoutLayout.css';
 
@@ -34,6 +34,7 @@ export default function ScoutLayout({ children }) {
     { name: 'Talent Feed', path: '/scout/feed', icon: <Flame size={18} /> },
     { name: 'Prospect Map', path: '/scout/dashboard', icon: <Radar size={18} /> },
     { name: 'Prospects', path: '/scout/prospects', icon: <Users size={18} /> },
+    { name: 'Messages', path: '/scout/messages', icon: <MessageSquare size={18} /> },
     { name: 'Radar Stats', path: '/scout/stats', icon: <BarChart3 size={18} /> },
     { name: 'Settings', path: '/scout/settings', icon: <Settings size={18} /> },
   ];

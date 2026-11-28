@@ -105,6 +105,19 @@ export const scoutService = {
   exportShortlistPdf: () => api.get('/api/scout/shortlist/export', { responseType: 'blob' }),
 };
 
+export const connectionService = {
+  sendRequest: (athleteUserId, notes) => api.post(`/api/connections/request/${athleteUserId}`, { notes }),
+  respond: (connectionId, action) => api.put(`/api/connections/${connectionId}/respond`, null, { params: { action } }),
+  getMyConnections: (status) => api.get('/api/connections', { params: status ? { status } : {} }),
+  getConnectionWithUser: (userId) => api.get(`/api/connections/user/${userId}`),
+};
+
+export const messageService = {
+  getConversations: () => api.get('/api/messages/conversations'),
+  getMessages: (conversationId, page = 0, size = 30) => api.get(`/api/messages/conversations/${conversationId}`, { params: { page, size } }),
+  sendMessage: (conversationId, content) => api.post(`/api/messages/conversations/${conversationId}`, { content }),
+};
+
 export const userService = {
   getPublicProfile: (username) => api.get(`/api/users/profile/${username}`),
   followUser: (userId) => api.post(`/api/users/${userId}/follow`),

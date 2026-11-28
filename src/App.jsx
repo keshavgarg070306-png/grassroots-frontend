@@ -23,6 +23,7 @@ const ScoutDashboard = lazy(() => import("./pages/ScoutDashboard"));
 const Prospects = lazy(() => import("./pages/Prospects"));
 const AthleteDetail = lazy(() => import("./pages/AthleteDetail"));
 const RadarStats = lazy(() => import("./pages/RadarStats"));
+const Messages = lazy(() => import("./pages/Messages"));
 
 // DEV-ONLY: design system catalog — eliminated from production bundles
 const DesignSystemCatalog = import.meta.env.DEV
@@ -102,6 +103,7 @@ export default function App() {
                   <Route path="/athlete/dashboard" element={<ProtectedRoute role="ATHLETE"><PageTransition><AthleteDashboard /></PageTransition></ProtectedRoute>} />
                   <Route path="/athlete/profile" element={<ProtectedRoute role="ATHLETE"><PageTransition><AthleteProfile /></PageTransition></ProtectedRoute>} />
                   <Route path="/athlete/scout-network" element={<ProtectedRoute role="ATHLETE"><PageTransition><ScoutNetwork /></PageTransition></ProtectedRoute>} />
+                  <Route path="/athlete/messages" element={<ProtectedRoute role="ATHLETE"><PageTransition><Messages /></PageTransition></ProtectedRoute>} />
                   <Route path="/athlete/settings" element={<ProtectedRoute role="ATHLETE"><PageTransition><Settings /></PageTransition></ProtectedRoute>} />
                   <Route path="/athlete/performance" element={<ProtectedRoute role="ATHLETE"><PageTransition><TalentFeed /></PageTransition></ProtectedRoute>} />
                   <Route path="/athlete/feed" element={<ProtectedRoute role="ATHLETE"><PageTransition><TalentFeed /></PageTransition></ProtectedRoute>} />
@@ -111,9 +113,13 @@ export default function App() {
                   <Route path="/scout/dashboard" element={<ProtectedRoute role="SCOUT"><PageTransition><ScoutDashboard /></PageTransition></ProtectedRoute>} />
                   <Route path="/scout/feed" element={<ProtectedRoute role="SCOUT"><PageTransition><TalentFeed /></PageTransition></ProtectedRoute>} />
                   <Route path="/scout/prospects" element={<ProtectedRoute role="SCOUT"><PageTransition><Prospects /></PageTransition></ProtectedRoute>} />
+                  <Route path="/scout/messages" element={<ProtectedRoute role="SCOUT"><PageTransition><Messages /></PageTransition></ProtectedRoute>} />
                   <Route path="/scout/athlete/:id" element={<ProtectedRoute role="SCOUT"><PageTransition><AthleteDetail /></PageTransition></ProtectedRoute>} />
                   <Route path="/scout/stats" element={<ProtectedRoute role="SCOUT"><PageTransition><RadarStats /></PageTransition></ProtectedRoute>} />
                   <Route path="/scout/settings" element={<ProtectedRoute role="SCOUT"><PageTransition><Settings /></PageTransition></ProtectedRoute>} />
+
+                  {/* Universal Messages Route */}
+                  <Route path="/messages" element={<ProtectedRoute><PageTransition><Messages /></PageTransition></ProtectedRoute>} />
 
                   {/* DEV-ONLY: Visual Design System Catalog */}
                   {DesignSystemCatalog && (

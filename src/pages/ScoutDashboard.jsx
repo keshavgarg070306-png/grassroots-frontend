@@ -6,10 +6,10 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { 
   Search, Filter, MapPin, Activity, Shield, Zap, 
-  Eye, RefreshCw, AlertCircle, Bookmark, ExternalLink, User, Check
+  Eye, RefreshCw, AlertCircle, Bookmark, ExternalLink, User, Check, UserPlus, UserCheck, MessageSquare, Send
 } from 'lucide-react';
 import ScoutLayout from '../components/ScoutLayout';
-import { scoutService } from '../services/api';
+import { scoutService, connectionService, userService } from '../services/api';
 import './ScoutDashboard.css';
 
 // Leaflet marker fix
@@ -29,11 +29,21 @@ export default function ScoutDashboard() {
   const [mapPins, setMapPins] = useState([]);
   const [athletes, setAthletes] = useState([]);
   const [shortlistedIds, setShortlistedIds] = useState(new Set());
+  const [followedIds, setFollowedIds] = useState(new Set());
+  const [connectedIds, setConnectedIds] = useState(new Set());
   
-  const [filters, setFilters] = useState({ sport: '', state: '', ageGroup: '' });
+  const [filters, setFilters] = useState({ 
+    sport: '', 
+    position: '',
+    state: '', 
+    city: '',
+    ageGroup: '',
+    query: ''
+  });
   const [loading, setLoading] = useState(true);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState(null);
+  const [connectingId, setConnectingId] = useState(null);
 
   const sports = ["Cricket", "Football", "Basketball", "Badminton", "Athletics"];
   const states = ["Maharashtra", "Punjab", "Kerala", "Haryana", "Delhi", "Tamil Nadu", "Karnataka", "Uttar Pradesh", "West Bengal", "Gujarat"];
@@ -46,9 +56,18 @@ export default function ScoutDashboard() {
       const { data: pins } = await scoutService.getMapPins();
       setMapPins(pins || []);
 
-      // 2. Fetch shortlist IDs
-      const { data: list } = await scoutService.getShortlist();
-      setShortlistedIds(new Set(list.map(item => item.athleteId)));
+      // 2. Fetch shortlist IDs & connections
+      const [listRes, connRes] = await Promise.allSettled([
+        scoutService.getShortlist(),
+        connectionService.getMyConnections()
+      ]);
+
+      if (listRes.status === 'fulfilled') {
+        setShortlistedIds(new Set((listRes.value.data || []).map(item => item.athleteId)));
+      }
+      if (connRes.status === 'fulfilled') {
+        setConnectedIds(new Set((connRes.value.data || []).map(c => c.athleteId)));
+      }
 
       // 3. Search initial batch
       await handleSearch();
@@ -68,11 +87,21 @@ export default function ScoutDashboard() {
     try {
       const params = {};
       if (filters.sport) params.sport = filters.sport;
+      if (filters.position) params.position = filters.position;
       if (filters.state) params.state = filters.state;
+      if (filters.city) params.city = filters.city;
       if (filters.ageGroup) params.ageGroup = filters.ageGroup;
+      if (filters.query) params.query = filters.query;
 
       const { data } = await scoutService.searchAthletes(params);
-      setAthletes(data.content || data || []);
+      const list = data.content || data || [];
+      setAthletes(list);
+
+      const followed = new Set();
+      list.forEach(a => {
+        if (a.followedByMe) followed.add(a.userId);
+      });
+      setFollowedIds(followed);
     } catch (err) {
       console.error(err);
       setError("Search request failed. Intelligence network could not resolve athlete nodes.");
@@ -102,6 +131,43 @@ export default function ScoutDashboard() {
     } catch (err) {
       setShortlistedIds(shortlistedIds);
       console.error("Shortlist operation failed:", err);
+    }
+  };
+
+  const handleToggleFollow = async (userId) => {
+    if (!userId) return;
+    const isFollowed = followedIds.has(userId);
+    const updated = new Set(followedIds);
+    if (isFollowed) {
+      updated.delete(userId);
+    } else {
+      updated.add(userId);
+    }
+    setFollowedIds(updated);
+
+    try {
+      if (isFollowed) {
+        await userService.unfollowUser(userId);
+      } else {
+        await userService.followUser(userId);
+      }
+    } catch (err) {
+      setFollowedIds(followedIds);
+    }
+  };
+
+  const handleSendConnection = async (athlete) => {
+    const targetUserId = athlete.userId;
+    if (!targetUserId || connectedIds.has(targetUserId)) return;
+    try {
+      setConnectingId(athlete.id);
+      await connectionService.sendRequest(targetUserId, `Scouting connection request for ${athlete.name}.`);
+      setConnectedIds(prev => new Set([...prev, targetUserId]));
+      alert(`Connection request sent to ${athlete.name}! Once accepted, direct messaging will unlock.`);
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to send connection request.');
+    } finally {
+      setConnectingId(null);
     }
   };
 
@@ -162,12 +228,52 @@ export default function ScoutDashboard() {
             </div>
             
             <div className="filter-controls-grid">
+              <div className="filter-item" style={{ gridColumn: 'span 2' }}>
+                <label>Search Athlete</label>
+                <input 
+                  type="text"
+                  placeholder="Search by name or @username..."
+                  value={filters.query}
+                  onChange={e => setFilters({...filters, query: e.target.value})}
+                  style={{
+                    background: 'var(--gr-input-bg)',
+                    border: '1px solid var(--gr-border)',
+                    borderRadius: '8px',
+                    padding: '0.45rem 0.75rem',
+                    color: '#fff',
+                    fontSize: '0.85rem',
+                    outline: 'none',
+                    width: '100%'
+                  }}
+                />
+              </div>
+
               <div className="filter-item">
                 <label>Discipline</label>
                 <select value={filters.sport} onChange={e => setFilters({...filters, sport: e.target.value})}>
                   <option value="">ALL SPORTS</option>
                   {sports.map(s => <option key={s} value={s}>{s}</option>)}
                 </select>
+              </div>
+
+              <div className="filter-item">
+                <label>Position</label>
+                <input 
+                  type="text"
+                  placeholder="e.g. Striker, Batsman..."
+                  value={filters.position}
+                  onChange={e => setFilters({...filters, position: e.target.value})}
+                  style={{
+                    background: 'var(--gr-input-bg)',
+                    border: '1px solid var(--gr-border)',
+                    borderRadius: '8px',
+                    padding: '0.45rem 0.75rem',
+                    color: '#fff',
+                    fontSize: '0.85rem',
+                    outline: 'none',
+                    width: '100%'
+                  }}
+                />
               </div>
 
               <div className="filter-item">
@@ -233,6 +339,9 @@ export default function ScoutDashboard() {
             <div className="scout-athlete-feed">
               {athletes.map((athlete) => {
                 const isShortlisted = shortlistedIds.has(athlete.id);
+                const isFollowed = followedIds.has(athlete.userId);
+                const isConnected = connectedIds.has(athlete.userId);
+
                 return (
                   <motion.div 
                     key={athlete.id}
@@ -243,7 +352,19 @@ export default function ScoutDashboard() {
                     <div className="prospect-card-top">
                       <div>
                         <h4 className="prospect-title-name">{athlete.name}</h4>
-                        <span className="prospect-sport-pill">{athlete.sport}</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.2rem' }}>
+                          <span className="prospect-sport-pill">{athlete.sport}</span>
+                          {athlete.position && (
+                            <span style={{ fontSize: '0.7rem', color: 'var(--gr-text3)', background: 'rgba(255,255,255,0.06)', padding: '0.1rem 0.4rem', borderRadius: 4 }}>
+                              {athlete.position}
+                            </span>
+                          )}
+                        </div>
+                        {athlete.username && (
+                          <span style={{ fontSize: '0.75rem', color: 'var(--gr-green)', display: 'block', marginTop: '0.2rem' }}>
+                            @{athlete.username}
+                          </span>
+                        )}
                       </div>
                       <div className="prospect-avatar-circle">
                         {athlete.name ? athlete.name.charAt(0).toUpperCase() : 'A'}
@@ -253,28 +374,61 @@ export default function ScoutDashboard() {
                     <div className="prospect-details-list">
                       <div className="prospect-detail-item">
                         <MapPin size={13} color="var(--gr-green)" />
-                        <span>{athlete.city}, {athlete.state}</span>
+                        <span>{athlete.city || 'India'}, {athlete.state || 'National Grid'}</span>
                       </div>
                       <div className="prospect-detail-item">
                         <Activity size={13} color="var(--gr-green)" />
                         <span>Age Bracket: {athlete.ageGroup}</span>
                       </div>
+                      {(athlete.postsCount > 0 || athlete.followersCount > 0) && (
+                        <div style={{ display: 'flex', gap: '1rem', fontSize: '0.75rem', color: 'var(--gr-text2)', paddingTop: '0.25rem' }}>
+                          <span><strong>{athlete.postsCount || 0}</strong> Posts</span>
+                          <span><strong>{athlete.followersCount || 0}</strong> Followers</span>
+                        </div>
+                      )}
                     </div>
 
-                    <div className="prospect-actions-row">
+                    <div className="prospect-actions-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.4rem' }}>
                       <button 
                         className={`btn-card-action ${isShortlisted ? 'shortlisted' : ''}`}
                         onClick={() => handleToggleShortlist(athlete.id)}
+                        title={isShortlisted ? "Saved in Watchlist" : "Save to Watchlist"}
                       >
-                        <Bookmark size={14} fill={isShortlisted ? "var(--gr-green)" : "none"} />
-                        <span>{isShortlisted ? 'Saved' : 'Shortlist'}</span>
+                        <Bookmark size={13} fill={isShortlisted ? "var(--gr-green)" : "none"} />
+                        <span>{isShortlisted ? 'Saved' : 'Save'}</span>
+                      </button>
+
+                      <button 
+                        className={`btn-card-action ${isFollowed ? 'shortlisted' : ''}`}
+                        onClick={() => handleToggleFollow(athlete.userId)}
+                        title={isFollowed ? "Unfollow" : "Follow Athlete"}
+                      >
+                        {isFollowed ? <UserCheck size={13} /> : <UserPlus size={13} />}
+                        <span>{isFollowed ? 'Following' : 'Follow'}</span>
+                      </button>
+
+                      <button 
+                        className={`btn-card-action ${isConnected ? 'shortlisted' : ''}`}
+                        onClick={() => handleSendConnection(athlete)}
+                        disabled={isConnected || connectingId === athlete.id}
+                        title={isConnected ? "Connection Requested" : "Send Connection Request"}
+                      >
+                        {connectingId === athlete.id ? (
+                          <RefreshCw size={13} className="spin" />
+                        ) : isConnected ? (
+                          <Check size={13} />
+                        ) : (
+                          <Send size={13} />
+                        )}
+                        <span>{isConnected ? 'Sent' : 'Connect'}</span>
                       </button>
 
                       <button 
                         className="btn-card-action primary"
                         onClick={() => navigate(`/scout/athlete/${athlete.id}`)}
+                        title="View Full Profile Dossier"
                       >
-                        <ExternalLink size={14} />
+                        <ExternalLink size={13} />
                         <span>Dossier</span>
                       </button>
                     </div>
