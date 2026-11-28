@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Microscope, Zap, Activity, Target, Shield, Cpu, Play, Pause,
@@ -11,6 +12,7 @@ import { useTheme } from '../context/ThemeContext';
 import './AthleteDashboard.css';
 
 export default function AIAnalysis() {
+  const navigate = useNavigate();
   const { theme } = useTheme();
   const isHeritage = theme === 'heritage';
 
@@ -72,8 +74,11 @@ export default function AIAnalysis() {
         const reelsData = Array.isArray(rawReels) ? rawReels : (rawReels?.content || []);
         if (reelsData && reelsData.length > 0) {
           const userReels = reelsData.filter(r => r.athleteId === profileData?.id);
-          setReels(userReels.length > 0 ? userReels : reelsData);
-          setSelectedReel(userReels.length > 0 ? userReels[0] : reelsData[0]);
+          setReels(userReels);
+          setSelectedReel(userReels.length > 0 ? userReels[0] : null);
+        } else {
+          setReels([]);
+          setSelectedReel(null);
         }
       } catch (e) {
         console.warn("Could not load athlete telemetry profile:", e);
@@ -87,8 +92,13 @@ export default function AIAnalysis() {
   }, [chatMessages, isProcessing]);
 
   const handleStartAnalysis = async (promptOverride) => {
+    if (!selectedReel || !selectedReel.videoUrl || selectedReel.videoUrl === 'PENDING_UPLOAD') {
+      setError("No active match reel selected. Please upload your match footage first.");
+      return;
+    }
+
     const effectivePrompt = (promptOverride !== undefined ? promptOverride : userPrompt).trim();
-    if (!effectivePrompt && !selectedReel) {
+    if (!effectivePrompt) {
       setError("Please type a question or choose a prompt to analyze the video.");
       return;
     }
@@ -299,9 +309,23 @@ export default function AIAnalysis() {
                   />
                 </>
               ) : (
-                <div style={{ textAlign: 'center', color: 'var(--gr-text3)', padding: '2rem' }}>
-                  <Video size={48} style={{ margin: '0 auto 1rem', opacity: 0.3 }} />
-                  <p>Upload match footage from your profile showcase to test real AI scanning.</p>
+                <div style={{ textAlign: 'center', color: 'var(--gr-text3)', padding: '2.5rem 1.5rem' }}>
+                  <Video size={44} color="var(--gr-green)" style={{ margin: '0 auto 0.75rem', opacity: 0.8 }} />
+                  <h4 style={{ fontFamily: 'Rajdhani', fontSize: '1.25rem', fontWeight: 800, color: 'var(--gr-text)', margin: '0 0 0.5rem' }}>
+                    NO MATCH FOOTAGE LOADED
+                  </h4>
+                  <p style={{ fontSize: '0.82rem', maxWidth: '380px', margin: '0 auto 1.25rem', lineHeight: 1.5 }}>
+                    Upload your match video in "My Showcase" to unlock biomechanical computer vision pose tracking and AI critique.
+                  </p>
+                  <button 
+                    type="button"
+                    className="os-btn-primary" 
+                    onClick={() => navigate('/athlete/profile')}
+                    style={{ margin: '0 auto', display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.6rem 1.4rem', width: 'auto', fontSize: '0.85rem' }}
+                  >
+                    <Video size={16} />
+                    <span>Upload Match Reel</span>
+                  </button>
                 </div>
               )}
 
@@ -615,15 +639,15 @@ export default function AIAnalysis() {
               <input
                 type="text"
                 className="form-control"
-                placeholder={`Ask AI: "Why did the batsman get out?", "What drills to fix bat-pad gap?", etc.`}
+                placeholder={selectedReel ? `Ask AI: "Why did the batsman get out?", "What drills to fix bat-pad gap?", etc.` : "Upload a match reel first to enable AI video questions..."}
                 value={userPrompt}
                 onChange={e => setUserPrompt(e.target.value)}
                 onKeyDown={e => {
-                  if (e.key === 'Enter' && !isProcessing && userPrompt.trim()) {
+                  if (e.key === 'Enter' && !isProcessing && userPrompt.trim() && selectedReel) {
                     handleStartAnalysis();
                   }
                 }}
-                disabled={isProcessing}
+                disabled={isProcessing || !selectedReel}
                 style={{ flex: 1, fontSize: '0.85rem' }}
               />
 
@@ -631,10 +655,10 @@ export default function AIAnalysis() {
                 type="button"
                 className="os-btn-primary"
                 onClick={() => handleStartAnalysis()}
-                disabled={isProcessing || !userPrompt.trim()}
+                disabled={isProcessing || !userPrompt.trim() || !selectedReel}
                 style={{
-                  background: 'var(--sport-color)',
-                  color: '#ffffff',
+                  background: selectedReel ? 'var(--sport-color)' : 'var(--gr-input-bg)',
+                  color: selectedReel ? '#ffffff' : 'var(--gr-text3)',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '0.4rem',
