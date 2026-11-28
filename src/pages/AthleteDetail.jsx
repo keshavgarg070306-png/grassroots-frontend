@@ -3,11 +3,11 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { 
   ArrowLeft, MapPin, Activity, Trophy, 
-  Video, Save, Info, Globe, Shield
+  Video, Save, Info, Globe, Shield, AlertCircle, RefreshCw, Star, Download
 } from 'lucide-react';
 import ScoutLayout from '../components/ScoutLayout';
 import VideoPlayer from '../components/VideoPlayer';
-import api from '../api/axios';
+import { athleteService, scoutService } from '../services/api';
 import './ScoutDashboard.css';
 
 export default function AthleteDetail() {
@@ -15,31 +15,72 @@ export default function AthleteDetail() {
   const navigate = useNavigate();
   const [athlete, setAthlete] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [shortlisting, setShortlisting] = useState(false);
+  const [isShortlisted, setIsShortlisted] = useState(false);
+  const [exporting, setExporting] = useState(false);
+
+  const fetchAthleteAndShortlistStatus = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      // 1. Fetch public profile
+      const { data } = await athleteService.getPublicProfile(id);
+      setAthlete(data);
+
+      // 2. Fetch shortlist to see if already added
+      const { data: shortlist } = await scoutService.getShortlist();
+      setIsShortlisted(shortlist.some(item => item.athleteId === parseInt(id, 10)));
+    } catch (err) {
+      setError("Failed to retrieve public target dossier. Connection lost.");
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    async function fetchAthlete() {
-      try {
-        setLoading(true);
-        const { data } = await api.get(`/api/athletes/${id}`);
-        setAthlete(data);
-      } catch (err) {
-        console.error('Failed to retrieve target dossier.');
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchAthlete();
+    fetchAthleteAndShortlistStatus();
   }, [id]);
 
-  const handleShortlist = async () => {
+  const handleToggleShortlist = async () => {
     setShortlisting(true);
+    const originalState = isShortlisted;
+    setIsShortlisted(!originalState); // Optimistic Update
+
     try {
-      await api.post(`/api/scout/shortlist/${id}`);
+      if (originalState) {
+        await scoutService.removeShortlist(id);
+      } else {
+        await scoutService.shortlist(id);
+      }
     } catch (err) {
-      console.error('Target acquisition failed.');
+      setIsShortlisted(originalState); // Rollback
+      console.error("Shortlist toggle failed, rolling back:", err);
+      alert("Shortlist synclink failed. Reverting watchlist status.");
     } finally {
-      setShortlisting(null);
+      setShortlisting(false);
+    }
+  };
+
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      const response = await athleteService.exportProfile(id);
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `${athlete.name.replace(/\s+/g, '_')}_profile.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (err) {
+      console.error("PDF generation failed:", err);
+      alert("Failed to compile tactical PDF dossier.");
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -54,6 +95,15 @@ export default function AthleteDetail() {
           <div className="os-loader-wrap">
             <div className="os-loader" style={{ borderTopColor: 'var(--sc-blue)' }} />
             <span>DECRYPTING DOSSIER...</span>
+          </div>
+        ) : error ? (
+          <div className="sc-panel" style={{ padding: '4rem', textAlign: 'center', borderColor: '#ff3e3e' }}>
+            <AlertCircle size={48} color="#ff3e3e" style={{ margin: '0 auto 1rem auto' }} />
+            <h3>TARGET RETRIEVAL EXCEPTION</h3>
+            <p style={{ color: '#666', fontSize: '0.85rem', margin: '0.5rem 0 1.5rem 0' }}>{error}</p>
+            <button className="sc-btn-primary" style={{ margin: '0 auto', background: '#ff3e3e' }} onClick={fetchAthleteAndShortlistStatus}>
+              <RefreshCw size={16} /> RECONNECT DOSSIER
+            </button>
           </div>
         ) : athlete ? (
           <div className="detail-layout" style={{ display: 'grid', gridTemplateColumns: '1fr 350px', gap: '3rem' }}>
@@ -96,11 +146,25 @@ export default function AthleteDetail() {
                <div className="sc-card" style={{ background: 'var(--sc-blue-dim)', borderColor: 'var(--sc-blue)' }}>
                   <h3 style={{ fontSize: '0.9rem', marginBottom: '1.5rem' }}>TARGET ACQUISITION</h3>
                   <p style={{ fontSize: '0.8rem', color: '#888', marginBottom: '2rem' }}>Add this athlete to your shortlist to track their performance progress.</p>
-                  <button className="sc-btn-primary" onClick={handleShortlist} disabled={shortlisting} style={{ width: '100%', justifyContent: 'center', marginBottom: '1rem' }}>
-                    {shortlisting ? 'ACQUIRING...' : <><Save size={18} /> ADD TO SHORTLIST</>}
+                  
+                  <button 
+                    className="sc-btn-primary" 
+                    onClick={handleToggleShortlist} 
+                    disabled={shortlisting} 
+                    style={{ 
+                      width: '100%', 
+                      justifyContent: 'center', 
+                      marginBottom: '1rem',
+                      background: isShortlisted ? 'transparent' : 'var(--sc-blue)',
+                      border: isShortlisted ? '1px solid var(--sc-blue)' : 'none',
+                      color: isShortlisted ? 'var(--sc-blue)' : '#fff'
+                    }}
+                  >
+                    {shortlisting ? 'ACQUIRING...' : isShortlisted ? <><Star size={18} fill="currentColor" /> SHORTLISTED</> : <><Save size={18} /> ADD TO SHORTLIST</>}
                   </button>
-                  <button className="sc-btn-outline" style={{ width: '100%', justifyContent: 'center' }}>
-                    <Globe size={18} /> REQUEST DIRECT INTEL
+
+                  <button className="sc-btn-outline" onClick={handleExport} disabled={exporting} style={{ width: '100%', justifyContent: 'center' }}>
+                    {exporting ? 'EXPORTING...' : <><Download size={18} /> EXPORT Dossier PDF</>}
                   </button>
                </div>
 

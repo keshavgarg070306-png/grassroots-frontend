@@ -8,15 +8,19 @@ export function AuthProvider({ children }) {
     const token = localStorage.getItem('token');
     const name  = localStorage.getItem('name');
     const role  = localStorage.getItem('role');
-    return token ? { name, role, token } : null;
+    const id    = localStorage.getItem('id');
+    const email = localStorage.getItem('email');
+    return token ? { name, role, token, id: id ? parseInt(id, 10) : null, email } : null;
   });
 
   /** Save credentials to localStorage and update state */
   const login = (data) => {
-    // data: { name, role, token }
+    // data: { name, role, token, id, email }
     localStorage.setItem('token', data.token);
     localStorage.setItem('name',  data.name);
     localStorage.setItem('role',  data.role);
+    if (data.id) localStorage.setItem('id', data.id.toString());
+    if (data.email) localStorage.setItem('email', data.email);
     setUser(data);
   };
 
@@ -25,6 +29,8 @@ export function AuthProvider({ children }) {
     localStorage.removeItem('token');
     localStorage.removeItem('name');
     localStorage.removeItem('role');
+    localStorage.removeItem('id');
+    localStorage.removeItem('email');
     setUser(null);
   };
 

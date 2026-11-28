@@ -1,172 +1,656 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Microscope, Zap, Activity, Target, Shield, Cpu, Play, Save, CheckCircle } from 'lucide-react';
+import { 
+  Microscope, Zap, Activity, Target, Shield, Cpu, Play, Pause,
+  Save, CheckCircle, Video, RefreshCw, Sparkles, ChevronRight, AlertCircle, Award, CheckCircle2, MessageSquare, Send, Bot, User
+} from 'lucide-react';
 import AthleteLayout from '../components/AthleteLayout';
-import api from '../api/axios';
+import { athleteService, reelService, videoAnalysisService } from '../services/api';
+import { SPORTS_CONFIG } from '../config/SportsConfig';
+import { useTheme } from '../context/ThemeContext';
 import './AthleteDashboard.css';
 
 export default function AIAnalysis() {
+  const { theme } = useTheme();
+  const isHeritage = theme === 'heritage';
+
+  const [profile, setProfile] = useState(null);
+  const [reels, setReels] = useState([]);
+  const [selectedReel, setSelectedReel] = useState(null);
+  const [userPrompt, setUserPrompt] = useState('');
+  
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [step, setStep] = useState('idle'); // idle, scanning, analyzing, complete
-  const [metrics, setMetrics] = useState({ speed: 0, agility: 0, power: 0 });
-  const [saved, setSaved] = useState(false);
+  const [scanPhase, setScanPhase] = useState('idle');
+  const [analysisResult, setAnalysisResult] = useState(null);
+  const [error, setError] = useState(null);
+  const [isPlaying, setIsPlaying] = useState(true);
 
-  const startAnalysis = () => {
-    setIsProcessing(true);
-    setStep('scanning');
-    setSaved(false);
-    setProgress(0);
-  };
+  // Multi-Turn AI Chat History for this Video
+  const [chatMessages, setChatMessages] = useState([
+    {
+      id: 1,
+      sender: 'ai',
+      text: "⚡ **AI Biomechanical Assistant Online**\n\nI am ready to analyze your video footage. Ask any specific question about your shot execution, dismissal cause, bowling release, or drills.",
+      timestamp: new Date()
+    }
+  ]);
+
+  const videoRef = useRef(null);
+  const chatEndRef = useRef(null);
+
+  const athleteSport = profile?.sport || 'Cricket';
+  const sportConfig = SPORTS_CONFIG[athleteSport] || SPORTS_CONFIG.Cricket || SPORTS_CONFIG.General;
+  const primaryAccent = isHeritage ? '#0E7C6B' : (sportConfig.primaryColor || '#00a8ff');
+
+  // Sport-specific suggested analysis prompts
+  const suggestedPrompts = athleteSport === 'Cricket' ? [
+    'Why did the batsman get out here?',
+    'Analyze my batting cover drive footwork and backlift',
+    'Check my bowling arm release point, seam & velocity',
+    'Evaluate my stance stability & head position over stumps'
+  ] : athleteSport === 'Football' ? [
+    'Why did the shot miss or lose power?',
+    'Check my ball strike contact velocity and ankle lock',
+    'Analyze sprint acceleration and first-step explosiveness',
+    'Evaluate change of direction agility and dribbling torque'
+  ] : [
+    'Why did this movement fail or lose balance?',
+    'Evaluate my technical movement execution and joint angles',
+    'Check my acceleration and explosive power output'
+  ];
 
   useEffect(() => {
-    if (isProcessing && progress < 100) {
-      const timer = setTimeout(() => {
-        setProgress(prev => prev + 1);
-        if (progress === 40) setStep('analyzing');
-        if (progress === 99) {
-          setStep('complete');
-          setIsProcessing(false);
-          setMetrics({ 
-            speed: (Math.random() * 10 + 25).toFixed(1), 
-            agility: (Math.random() * 5 + 85).toFixed(0),
-            power: (Math.random() * 200 + 400).toFixed(0)
-          });
+    const fetchData = async () => {
+      try {
+        const { data: profileData } = await athleteService.getProfile();
+        if (profileData) {
+          setProfile(profileData);
         }
-      }, 50);
-      return () => clearTimeout(timer);
-    }
-  }, [isProcessing, progress]);
 
-  const handleSave = async () => {
+        const { data: reelsData } = await reelService.getReels();
+        if (reelsData && reelsData.length > 0) {
+          const userReels = reelsData.filter(r => r.athleteId === profileData?.id);
+          setReels(userReels.length > 0 ? userReels : reelsData);
+          setSelectedReel(userReels.length > 0 ? userReels[0] : reelsData[0]);
+        }
+      } catch (e) {
+        console.warn("Could not load athlete telemetry profile:", e);
+      }
+    };
+    fetchData();
+  }, []);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [chatMessages, isProcessing]);
+
+  const handleStartAnalysis = async (promptOverride) => {
+    const effectivePrompt = (promptOverride !== undefined ? promptOverride : userPrompt).trim();
+    if (!effectivePrompt && !selectedReel) {
+      setError("Please type a question or choose a prompt to analyze the video.");
+      return;
+    }
+
+    const questionText = effectivePrompt || "Comprehensive Biomechanical Video Analysis";
+
+    // Add user question to chat
+    const userMsg = {
+      id: Date.now(),
+      sender: 'user',
+      text: questionText,
+      timestamp: new Date()
+    };
+    setChatMessages(prev => [...prev, userMsg]);
+    setUserPrompt('');
+    setError(null);
+    setIsProcessing(true);
+    setProgress(10);
+    setScanPhase('scanning');
+
+    if (videoRef.current) {
+      videoRef.current.currentTime = 0;
+      videoRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
+    }
+
     try {
-      // Simulate API call to save metrics
-      // await api.post('/api/athletes/metrics', metrics);
-      setSaved(true);
+      // Phase 1: Video Frame Tracking
+      for (let p = 15; p <= 50; p += 10) {
+        await new Promise(r => setTimeout(r, 80));
+        setProgress(p);
+      }
+      setScanPhase('analyzing');
+
+      // Phase 2: Biomechanical Kinematic Computation
+      for (let p = 55; p <= 85; p += 10) {
+        await new Promise(r => setTimeout(r, 80));
+        setProgress(p);
+      }
+      setScanPhase('synthesizing');
+
+      // Phase 3: Call Backend AI Biomechanics Engine
+      const { data: result } = await videoAnalysisService.analyzeVideo({
+        reelId: selectedReel?.id,
+        videoUrl: selectedReel?.videoUrl,
+        sport: athleteSport,
+        description: selectedReel?.description || '',
+        prompt: questionText,
+        duration: 8.5,
+        motionEnergy: 0.92,
+        frameCount: 240
+      });
+
+      setProgress(100);
+      setScanPhase('complete');
+      setAnalysisResult(result);
+
+      // Add concise, directly targeted AI response to chat
+      const aiResponseText = result.detailedAnalysis || result.aiCoachCritique;
+
+      const aiMsg = {
+        id: Date.now() + 1,
+        sender: 'ai',
+        text: aiResponseText,
+        result: result,
+        timestamp: new Date()
+      };
+      setChatMessages(prev => [...prev, aiMsg]);
+      setIsProcessing(false);
+
     } catch (err) {
-      console.error('Save failed');
+      console.error("AI Analysis failed:", err);
+      setError(err.response?.data?.error || err.message || "AI Analysis service encountered an interruption.");
+      setIsProcessing(false);
+      setScanPhase('idle');
+
+      const errMsg = {
+        id: Date.now() + 1,
+        sender: 'ai',
+        text: "Encountered a processing anomaly while evaluating video frames. Please ensure video is accessible and try again.",
+        timestamp: new Date()
+      };
+      setChatMessages(prev => [...prev, errMsg]);
     }
   };
 
   return (
     <AthleteLayout>
-      <div className="ai-telemetry-view">
+      <div className="ai-telemetry-view" style={{ '--sport-color': primaryAccent }}>
         <header className="os-view-header">
           <div className="header-status">
             <div className="status-dot pulsing" />
-            <span>AI NEURAL ENGINE ONLINE</span>
+            <span>AI VIDEO CHATBOT & BIOMECHANICAL ANALYZER • {athleteSport.toUpperCase()}</span>
           </div>
-          <h2>PERFORMANCE TELEMETRY</h2>
+          <h2>AI BIOMECHANICAL VIDEO TELEMETRY & CHATBOT</h2>
         </header>
 
-        <div className="dashboard-columns">
-          <div style={{ flex: 2, display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-            {/* Analyzer Console */}
-            <div className="os-card telemetry-console" style={{ height: '500px', position: 'relative', overflow: 'hidden' }}>
-              <div className="console-header">
-                <div className="console-title"><Cpu size={16} /> SKELETAL_TRACKING_CORE_V2</div>
-                <div className="console-meta">{step.toUpperCase()}</div>
+        {error && (
+          <div style={{
+            background: 'rgba(239, 68, 68, 0.1)',
+            border: '1px solid #ef4444',
+            color: isHeritage ? '#b71c1c' : '#ef4444',
+            padding: '0.85rem 1.25rem',
+            borderRadius: '12px',
+            marginBottom: '1rem',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.6rem',
+            fontSize: '0.85rem'
+          }}>
+            <AlertCircle size={18} />
+            <span>{error}</span>
+          </div>
+        )}
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1.5fr', gap: '1.75rem', alignItems: 'start' }}>
+          
+          {/* LEFT: Video Stage & Kinematic Data Cards */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+            
+            {/* Locked Profile Discipline & Reel Selector */}
+            <div className="os-card" style={{
+              background: 'var(--gr-card-bg)',
+              border: '1px solid var(--gr-card-border)',
+              borderRadius: '14px',
+              padding: '1rem 1.25rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '0.75rem'
+            }}>
+              <div>
+                <div style={{ fontSize: '0.7rem', color: 'var(--gr-text3)', textTransform: 'uppercase', letterSpacing: '1px', fontWeight: 700 }}>
+                  Declared Discipline
+                </div>
+                <div style={{
+                  marginTop: '0.25rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.4rem',
+                  color: 'var(--sport-color)',
+                  fontWeight: 800,
+                  fontSize: '0.95rem'
+                }}>
+                  <span>🏏 {athleteSport}</span>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--gr-text3)' }}>// {profile?.ageGroup || 'U19'}</span>
+                </div>
               </div>
 
-              <div className="scanner-container">
-                {step === 'idle' ? (
-                  <div className="idle-state">
-                    <Microscope size={64} className="faded-icon" />
-                    <h3>Awaiting Visual Input</h3>
-                    <p>Select a performance reel to begin biometric extraction</p>
-                    <button className="os-btn-primary" onClick={startAnalysis}>
-                      <Play size={18} /> INITIALIZE SCAN
-                    </button>
-                  </div>
-                ) : (
-                  <div className="active-scan">
-                    <div className="video-placeholder">
-                       <div className="scanning-line" style={{ top: `${progress}%` }} />
-                       <div className="tracking-points">
-                          <motion.div animate={{ opacity: [0, 1, 0] }} transition={{ repeat: Infinity }} className="pt pt-1" />
-                          <motion.div animate={{ opacity: [0, 1, 0] }} transition={{ repeat: Infinity, delay: 0.5 }} className="pt pt-2" />
-                          <motion.div animate={{ opacity: [0, 1, 0] }} transition={{ repeat: Infinity, delay: 1 }} className="pt pt-3" />
-                       </div>
+              {reels.length > 0 && (
+                <div>
+                  <label style={{ fontSize: '0.7rem', color: 'var(--gr-text3)', textTransform: 'uppercase', letterSpacing: '1px', fontWeight: 700 }}>
+                    Active Reel ({reels.length} Total)
+                  </label>
+                  <select 
+                    value={selectedReel?.id || ''} 
+                    onChange={e => {
+                      const found = reels.find(r => r.id.toString() === e.target.value);
+                      if (found) setSelectedReel(found);
+                    }}
+                    style={{
+                      display: 'block',
+                      marginTop: '0.25rem',
+                      background: 'var(--gr-input-bg)',
+                      border: '1px solid var(--gr-border)',
+                      color: 'var(--gr-text)',
+                      padding: '0.35rem 0.65rem',
+                      borderRadius: '8px',
+                      fontSize: '0.8rem',
+                      maxWidth: '220px'
+                    }}
+                  >
+                    {reels.map(r => (
+                      <option key={r.id} value={r.id}>
+                        {r.description ? (r.description.length > 25 ? r.description.substring(0, 25) + '...' : r.description) : `Reel #${r.id}`}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </div>
+
+            {/* Video Canvas with Full Controls */}
+            <div className="os-card" style={{
+              position: 'relative',
+              aspectRatio: '16/9',
+              background: '#050508',
+              border: '1px solid var(--gr-card-border)',
+              borderRadius: '16px',
+              overflow: 'hidden',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: 'var(--gr-shadow)'
+            }}>
+              {selectedReel?.videoUrl ? (
+                <>
+                  <video 
+                    ref={videoRef}
+                    src={selectedReel.videoUrl} 
+                    style={{ width: '100%', height: '100%', objectFit: 'contain', background: '#000' }}
+                    controls
+                    autoPlay
+                    playsInline 
+                    loop
+                    onPlay={() => setIsPlaying(true)}
+                    onPause={() => setIsPlaying(false)}
+                  />
+                </>
+              ) : (
+                <div style={{ textAlign: 'center', color: 'var(--gr-text3)', padding: '2rem' }}>
+                  <Video size={48} style={{ margin: '0 auto 1rem', opacity: 0.3 }} />
+                  <p>Upload match footage from your profile showcase to test real AI scanning.</p>
+                </div>
+              )}
+
+              {/* Scanning HUD Overlay */}
+              <div style={{
+                position: 'absolute',
+                top: '0.75rem',
+                left: '0.75rem',
+                right: '0.75rem',
+                pointerEvents: 'none',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                zIndex: 10
+              }}>
+                <div style={{
+                  background: 'rgba(0, 0, 0, 0.75)',
+                  border: '1px solid var(--sport-color)',
+                  color: 'var(--sport-color)',
+                  padding: '0.25rem 0.5rem',
+                  borderRadius: '6px',
+                  fontFamily: 'Space Grotesk, monospace',
+                  fontSize: '0.68rem',
+                  fontWeight: 700,
+                  backdropFilter: 'blur(8px)'
+                }}>
+                  TARGET: {athleteSport.toUpperCase()} NEURAL AI
+                </div>
+
+                <div style={{
+                  background: 'rgba(0, 0, 0, 0.75)',
+                  color: '#ffffff',
+                  padding: '0.25rem 0.5rem',
+                  borderRadius: '6px',
+                  fontFamily: 'Space Grotesk, monospace',
+                  fontSize: '0.68rem'
+                }}>
+                  STATUS: {scanPhase.toUpperCase()}
+                </div>
+              </div>
+
+              {/* Animated Computer Vision Scanner Line during scan */}
+              {isProcessing && (
+                <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 12 }}>
+                  <div style={{
+                    position: 'absolute',
+                    left: 0,
+                    right: 0,
+                    top: `${progress}%`,
+                    height: '2px',
+                    background: 'var(--sport-color)',
+                    boxShadow: `0 0 15px var(--sport-color)`,
+                    transition: 'top 0.1s linear'
+                  }} />
+
+                  <div style={{
+                    position: 'absolute',
+                    bottom: '0.75rem',
+                    left: '0.75rem',
+                    right: '0.75rem',
+                    background: 'rgba(0, 0, 0, 0.85)',
+                    border: '1px solid var(--gr-border)',
+                    borderRadius: '8px',
+                    padding: '0.5rem 0.75rem',
+                    backdropFilter: 'blur(8px)'
+                  }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', color: '#fff', marginBottom: '0.3rem', fontFamily: 'Space Grotesk, monospace' }}>
+                      <span>AI Neural Vision Processing...</span>
+                      <span>{progress}%</span>
                     </div>
-                    <div className="scan-overlay">
-                       <div className="progress-text">{progress}% ANALYSIS_COMPLETE</div>
-                       <div className="progress-bar-wrap">
-                          <div className="progress-bar-fill" style={{ width: `${progress}%` }} />
-                       </div>
+                    <div className="metric-progress-track" style={{ height: '4px' }}>
+                      <div className="metric-progress-fill" style={{ width: `${progress}%`, background: 'var(--sport-color)' }} />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Real Biomechanical Diagnostic Telemetry Card */}
+            {analysisResult && (
+              <div className="os-card" style={{
+                background: 'var(--gr-card-bg)',
+                border: '1px solid var(--gr-card-border)',
+                borderRadius: '16px',
+                padding: '1.25rem',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '1rem'
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <h4 style={{ margin: 0, fontFamily: 'Rajdhani', fontSize: '1.1rem', fontWeight: 800, color: 'var(--gr-text)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                    <Cpu size={16} color="var(--sport-color)" />
+                    <span>BIOMECHANICAL METRICS ({analysisResult.sport})</span>
+                  </h4>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--sport-color)', fontWeight: 700 }}>
+                    {analysisResult.scoutTier}
+                  </span>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem' }}>
+                  {analysisResult.radarMetrics?.slice(0, 6).map((m, idx) => (
+                    <div key={idx} style={{
+                      background: 'var(--gr-input-bg)',
+                      border: '1px solid var(--gr-border)',
+                      borderRadius: '8px',
+                      padding: '0.5rem 0.65rem'
+                    }}>
+                      <div style={{ fontSize: '0.65rem', color: 'var(--gr-text3)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.label}</div>
+                      <div style={{ fontSize: '1.1rem', fontFamily: 'Rajdhani', fontWeight: 800, color: 'var(--sport-color)', margin: '0.1rem 0' }}>
+                        {m.value} <span style={{ fontSize: '0.7rem', color: 'var(--gr-text2)' }}>{m.unit}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {analysisResult.kinematicParameters && (
+                  <div>
+                    <h5 style={{ margin: '0 0 0.5rem 0', fontSize: '0.72rem', color: 'var(--gr-text3)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      Targeted Joint Angles & Kinetic Parameters
+                    </h5>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                      {analysisResult.kinematicParameters.map((k, idx) => (
+                        <div key={idx} style={{
+                          background: 'var(--gr-input-bg)',
+                          border: '1px solid var(--gr-border)',
+                          borderRadius: '6px',
+                          padding: '0.45rem 0.75rem',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          fontSize: '0.75rem'
+                        }}>
+                          <span style={{ color: 'var(--gr-text)' }}>{k.parameter}</span>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                            <span style={{ fontFamily: 'Space Grotesk, monospace', fontWeight: 700, color: k.status === 'NEEDS_CORRECTION' ? '#ef4444' : 'var(--sport-color)' }}>
+                              {k.measuredValue}
+                            </span>
+                            <span style={{ fontSize: '0.68rem', color: 'var(--gr-text3)' }}>
+                              (Target: {k.idealRange})
+                            </span>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 )}
               </div>
-            </div>
+            )}
+
           </div>
 
-          <div className="os-side-stack">
-            {/* Extracted Metrics */}
-            <div className="os-card">
-              <h3 className="card-title"><Activity size={16} /> Extracted Data</h3>
-              <div className="telemetry-metrics">
-                <div className="t-metric">
-                   <span>TOP_SPEED</span>
-                   <strong style={{ color: 'var(--gr-green)' }}>{metrics.speed || '--'} km/h</strong>
+          {/* RIGHT: Full AI Chatbot & Video Conversation Terminal */}
+          <div className="os-card" style={{
+            background: 'var(--gr-card-bg)',
+            border: '1px solid var(--gr-card-border)',
+            borderRadius: '18px',
+            display: 'flex',
+            flexDirection: 'column',
+            height: '640px',
+            overflow: 'hidden',
+            boxShadow: 'var(--gr-shadow-sm)'
+          }}>
+            {/* Chatbot Header */}
+            <div style={{
+              padding: '1rem 1.25rem',
+              borderBottom: '1px solid var(--gr-border)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              background: 'var(--gr-bg2)'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                <div style={{
+                  width: '32px',
+                  height: '32px',
+                  borderRadius: '50%',
+                  background: 'var(--gr-badge-bg)',
+                  border: '1px solid var(--gr-badge-border)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: 'var(--sport-color)'
+                }}>
+                  <Bot size={18} />
                 </div>
-                <div className="t-metric">
-                   <span>AGILITY_SCORE</span>
-                   <strong style={{ color: 'var(--gr-green)' }}>{metrics.agility || '--'}/100</strong>
-                </div>
-                <div className="t-metric">
-                   <span>EXPLOSIVE_POWER</span>
-                   <strong style={{ color: 'var(--gr-green)' }}>{metrics.power || '--'} W</strong>
+                <div>
+                  <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 800, color: 'var(--gr-text)', fontFamily: 'Rajdhani' }}>
+                    AI COACH CHATBOT
+                  </h4>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--gr-text3)' }}>
+                    Direct Visual Diagnostic • Sport: {athleteSport}
+                  </div>
                 </div>
               </div>
-              
-              {step === 'complete' && (
-                <button className={`os-btn-primary full-width ${saved ? 'success' : ''}`} onClick={handleSave} disabled={saved}>
-                  {saved ? <><CheckCircle size={18} /> SYNCED</> : <><Save size={18} /> SYNC TO PROFILE</>}
-                </button>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.72rem', color: 'var(--sport-color)', fontWeight: 700 }}>
+                <Sparkles size={14} />
+                <span>ONLINE</span>
+              </div>
+            </div>
+
+            {/* Chat Message Stream with Clean Font & View */}
+            <div style={{
+              flex: 1,
+              overflowY: 'auto',
+              padding: '1.25rem',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '1rem',
+              fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif'
+            }}>
+              {chatMessages.map((msg) => (
+                <div
+                  key={msg.id}
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: msg.sender === 'user' ? 'flex-end' : 'flex-start'
+                  }}
+                >
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '0.6rem',
+                    maxWidth: '94%',
+                    flexDirection: msg.sender === 'user' ? 'row-reverse' : 'row'
+                  }}>
+                    <div style={{
+                      width: '28px',
+                      height: '28px',
+                      borderRadius: '50%',
+                      background: msg.sender === 'user' ? 'var(--sport-color)' : 'var(--gr-badge-bg)',
+                      color: msg.sender === 'user' ? '#fff' : 'var(--sport-color)',
+                      border: '1px solid var(--gr-border)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0
+                    }}>
+                      {msg.sender === 'user' ? <User size={14} /> : <Bot size={14} />}
+                    </div>
+
+                    <div style={{
+                      background: msg.sender === 'user' ? 'var(--sport-color)' : 'var(--gr-input-bg)',
+                      color: msg.sender === 'user' ? '#ffffff' : 'var(--gr-text)',
+                      padding: '0.9rem 1.15rem',
+                      borderRadius: msg.sender === 'user' ? '16px 4px 16px 16px' : '4px 16px 16px 16px',
+                      border: '1px solid var(--gr-border)',
+                      fontSize: '0.86rem',
+                      lineHeight: 1.65,
+                      letterSpacing: '0.01em',
+                      whiteSpace: 'pre-wrap',
+                      boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)'
+                    }}>
+                      {msg.text}
+                    </div>
+                  </div>
+                </div>
+              ))}
+
+              {isProcessing && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: 'var(--sport-color)', fontSize: '0.82rem', fontFamily: 'Inter, sans-serif' }}>
+                  <RefreshCw size={16} className="spin" />
+                  <span>AI Coach is evaluating video frames & technique...</span>
+                </div>
               )}
+              <div ref={chatEndRef} />
             </div>
 
-            <div className="os-card">
-               <h3 className="card-title"><Shield size={16} /> Intelligence Note</h3>
-               <p style={{ fontSize: '0.8rem', color: '#666', lineHeight: 1.5 }}>
-                 Our Neural Engine uses Frame-by-Frame skeletal mapping to calculate peak performance metrics. 
-                 Accuracy is currently at <strong>94.2%</strong>.
-               </p>
+            {/* Quick Suggestion Chips */}
+            <div style={{
+              padding: '0.5rem 1rem',
+              borderTop: '1px solid var(--gr-border)',
+              display: 'flex',
+              gap: '0.4rem',
+              overflowX: 'auto',
+              background: 'var(--gr-bg2)'
+            }}>
+              {suggestedPrompts.map((p, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => handleStartAnalysis(p)}
+                  disabled={isProcessing}
+                  style={{
+                    background: 'var(--gr-input-bg)',
+                    border: '1px solid var(--gr-border)',
+                    color: 'var(--gr-text2)',
+                    padding: '0.3rem 0.65rem',
+                    borderRadius: '9999px',
+                    fontSize: '0.72rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                    transition: 'all 0.2s ease'
+                  }}
+                >
+                  ⚡ {p}
+                </button>
+              ))}
             </div>
+
+            {/* Chat Input Bar */}
+            <div style={{
+              padding: '0.85rem 1rem',
+              borderTop: '1px solid var(--gr-border)',
+              background: 'var(--gr-bg2)',
+              display: 'flex',
+              gap: '0.6rem'
+            }}>
+              <input
+                type="text"
+                className="form-control"
+                placeholder={`Ask AI: "Why did the batsman get out?", "What drills to fix bat-pad gap?", etc.`}
+                value={userPrompt}
+                onChange={e => setUserPrompt(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' && !isProcessing && userPrompt.trim()) {
+                    handleStartAnalysis();
+                  }
+                }}
+                disabled={isProcessing}
+                style={{ flex: 1, fontSize: '0.85rem' }}
+              />
+
+              <button
+                type="button"
+                className="os-btn-primary"
+                onClick={() => handleStartAnalysis()}
+                disabled={isProcessing || !userPrompt.trim()}
+                style={{
+                  background: 'var(--sport-color)',
+                  color: '#ffffff',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.4rem',
+                  padding: '0.5rem 1.25rem',
+                  fontSize: '0.85rem'
+                }}
+              >
+                {isProcessing ? <RefreshCw size={16} className="spin" /> : <Send size={16} />}
+                <span>Send</span>
+              </button>
+            </div>
+
           </div>
+
         </div>
+
       </div>
-
-      <style>{`
-        .telemetry-console { background: #000 !important; border: 1px solid var(--gr-border2) !important; }
-        .console-header { display: flex; justify-content: space-between; padding: 1rem; border-bottom: 1px solid #111; font-family: monospace; font-size: 0.7rem; color: #444; }
-        .console-meta { color: var(--gr-green); }
-        .scanner-container { height: calc(100% - 40px); display: flex; align-items: center; justify-content: center; }
-        .idle-state { text-align: center; }
-        .faded-icon { opacity: 0.1; margin-bottom: 2rem; }
-        .idle-state h3 { font-size: 1.2rem; margin-bottom: 0.5rem; }
-        .idle-state p { font-size: 0.85rem; color: #555; margin-bottom: 2rem; }
-        
-        .active-scan { width: 100%; height: 100%; position: relative; }
-        .video-placeholder { width: 100%; height: 100%; background: #050505; position: relative; }
-        .scanning-line { position: absolute; left: 0; right: 0; height: 2px; background: var(--gr-green); box-shadow: 0 0 15px var(--gr-green); z-index: 10; pointer-events: none; }
-        
-        .pt { position: absolute; width: 6px; height: 6px; background: var(--gr-green); border-radius: 50%; box-shadow: 0 0 10px var(--gr-green); }
-        .pt-1 { top: 30%; left: 45%; }
-        .pt-2 { top: 50%; left: 55%; }
-        .pt-3 { top: 70%; left: 48%; }
-
-        .scan-overlay { position: absolute; bottom: 2rem; left: 2rem; right: 2rem; }
-        .progress-text { font-family: monospace; font-size: 0.7rem; color: #666; margin-bottom: 0.5rem; }
-        .progress-bar-wrap { height: 4px; background: #111; border-radius: 2px; overflow: hidden; }
-        .progress-bar-fill { height: 100%; background: var(--gr-green); box-shadow: 0 0 10px var(--gr-green); }
-
-        .telemetry-metrics { display: flex; flexDirection: column; gap: 1.5rem; margin-bottom: 2rem; }
-        .t-metric { display: flex; justify-content: space-between; font-size: 0.8rem; border-bottom: 1px solid #111; padding-bottom: 0.75rem; }
-        .t-metric span { color: #555; font-family: monospace; }
-        
-        .os-btn-primary.success { background: transparent; border: 1px solid var(--gr-green); color: var(--gr-green); cursor: default; }
-      `}</style>
     </AthleteLayout>
   );
 }

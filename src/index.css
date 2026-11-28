@@ -1,163 +1,271 @@
-@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+﻿/* ═══════════════════════════════════════════════
+   GRASSROOTS RADAR — DESIGN SYSTEM v2
+   Tailwind v4 CSS-first. No tailwind.config.js.
+   All tokens declared here.
+   ═══════════════════════════════════════════════ */
 
-:root {
-  /* Tactical Palette Default */
-  --gr-bg:        #0a0a0a;
-  --gr-bg2:       #111111;
-  --gr-bg3:       #181818;
-  --gr-border:    #222222;
-  --gr-border-glow: rgba(0, 255, 65, 0.2);
-  --gr-green:     #00ff41; 
-  --gr-green-dim: rgba(0, 255, 65, 0.1);
-  --gr-text:      #ffffff;
-  --gr-text2:     #999999;
-  --gr-text3:     #444444;
-  --gr-accent:    #00ff41;
-  --gr-radius:    12px;
-  --gr-font:      'Outfit', sans-serif;
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Rajdhani:wght@500;600;700;800&display=swap');
+@import "tailwindcss";
 
-  /* Shadows & Glass */
-  --glass-bg:     rgba(10, 10, 10, 0.8);
-  --glass-border: rgba(0, 255, 65, 0.1);
-  --glass-blur:   blur(20px);
+/* ─────────────────────────────────────────────
+   TAILWIND v4 THEME REGISTRATION
+   Maps CSS vars → Tailwind utilities
+   (bg-background, text-foreground, bg-accent, etc.)
+   ───────────────────────────────────────────── */
+@theme {
+  /* Legacy broadcast surface colours */
+  --color-canvas: #060609;
+  --color-surface-1: #0e0e16;
+  --color-surface-2: #151522;
+  --color-surface-3: #1e1e2e;
+  --color-cyan-radar: #00d0ff;
+  --color-amber-signal: #ffb020;
+  --color-crimson: #ff4646;
+
+  /* Shadcn-style semantic tokens — values resolved by CSS vars below */
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-success: hsl(var(--success));
+  --color-success-foreground: hsl(var(--success-foreground));
+  --color-warning: hsl(var(--warning));
+  --color-warning-foreground: hsl(var(--warning-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  /* Typography */
+  --font-heading: 'Space Grotesk', 'Barlow Condensed', sans-serif;
+  --font-sans: 'Inter', 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Rajdhani', sans-serif;
+  --font-mono: 'Space Grotesk', monospace;
+
+  /* Radius scale */
+  --radius: 0.75rem;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
 }
 
-/* --- THEME OVERRIDES --- */
-.theme-athlete, .theme-scout {
-  --gr-accent:    #00ff41;
-  --gr-accent-dim: rgba(0, 255, 65, 0.1);
+/* ─────────────────────────────────────────────
+   THEME: BROADCAST DARK (Default)
+   Electric Lime accent: #C6FF3D (HSL 78 100 62)
+   Applied via: html.dark or :root default
+   ───────────────────────────────────────────── */
+:root,
+.dark {
+  /* Shadcn HSL tokens */
+  --background:               230 25% 5%;
+  --foreground:               210 20% 98%;
+  --card:                     230 22% 8%;
+  --card-foreground:          210 20% 98%;
+  --popover:                  230 22% 9%;
+  --popover-foreground:       210 20% 98%;
+  --primary:                  78 100% 62%;
+  --primary-foreground:       230 25% 5%;
+  --secondary:                230 15% 15%;
+  --secondary-foreground:     210 20% 98%;
+  --muted:                    230 15% 15%;
+  --muted-foreground:         218 11% 65%;
+  --accent:                   78 100% 62%;
+  --accent-foreground:        230 25% 5%;
+  --destructive:              0 84% 60%;
+  --destructive-foreground:   210 20% 98%;
+  --success:                  142 71% 45%;
+  --success-foreground:       210 20% 98%;
+  --warning:                  38 92% 50%;
+  --warning-foreground:       230 25% 5%;
+  --border:                   230 15% 18%;
+  --input:                    230 15% 18%;
+  --ring:                     78 100% 62%;
+
+  /* Legacy --gr-* vars (backward compat for existing screens) */
+  --gr-bg:              #0A0B10;
+  --gr-bg2:             #10121A;
+  --gr-bg3:             #151522;
+  --gr-bg4:             #1E202B;
+  --gr-green:           #C6FF3D;
+  --gr-green-dim:       rgba(198,255,61,0.08);
+  --gr-green-muted:     rgba(198,255,61,0.15);
+  --gr-border:          rgba(255,255,255,0.08);
+  --gr-border-glow:     rgba(198,255,61,0.35);
+  --gr-text:            #F8FAFC;
+  --gr-text2:           #94A3B8;
+  --gr-text3:           #64748B;
+  --gr-shadow:          0 4px 24px rgba(0,0,0,0.5);
+  --gr-shadow-sm:       0 2px 8px rgba(0,0,0,0.3);
+  --gr-card-bg:         rgba(16,18,26,0.85);
+  --gr-card-border:     rgba(255,255,255,0.08);
+  --gr-sidebar-bg:      #0A0B10;
+  --gr-topbar-bg:       rgba(10,11,16,0.88);
+  --gr-input-bg:        rgba(255,255,255,0.04);
+  --gr-input-border:    rgba(255,255,255,0.1);
+  --gr-input-text:      #F8FAFC;
+  --gr-hover-bg:        rgba(255,255,255,0.04);
+  --gr-active-bg:       rgba(198,255,61,0.08);
+  --gr-scrollbar-track: #0A0B10;
+  --gr-scrollbar-thumb: #242735;
+  --gr-scrollbar-hover: #C6FF3D;
+  --gr-glass-bg:        rgba(16,18,26,0.80);
+  --gr-glass-border:    rgba(255,255,255,0.08);
+  --gr-badge-bg:        rgba(198,255,61,0.10);
+  --gr-badge-text:      #C6FF3D;
+  --gr-badge-border:    rgba(198,255,61,0.25);
+  --gr-accent-glow:     rgba(198,255,61,0.25);
+  --gr-accent-dim:      rgba(198,255,61,0.08);
 }
 
-.glow-border {
-  border: 1px solid var(--gr-border);
-  box-shadow: 0 0 15px var(--gr-border-glow);
+/* ─────────────────────────────────────────────
+   THEME: HERITAGE LIGHT
+   Applied via: html[data-theme="heritage"]
+   ───────────────────────────────────────────── */
+[data-theme="heritage"] {
+  /* Shadcn HSL tokens — light */
+  --background:               210 20% 98%;
+  --foreground:               230 25% 8%;
+  --card:                     0 0% 100%;
+  --card-foreground:          230 25% 8%;
+  --popover:                  0 0% 100%;
+  --popover-foreground:       230 25% 8%;
+  --primary:                  84 85% 35%;
+  --primary-foreground:       0 0% 100%;
+  --secondary:                210 20% 92%;
+  --secondary-foreground:     230 25% 8%;
+  --muted:                    210 20% 92%;
+  --muted-foreground:         215 16% 47%;
+  --accent:                   78 100% 62%;
+  --accent-foreground:        230 25% 8%;
+  --destructive:              0 84% 60%;
+  --destructive-foreground:   0 0% 100%;
+  --success:                  142 71% 40%;
+  --success-foreground:       0 0% 100%;
+  --warning:                  38 92% 45%;
+  --warning-foreground:       0 0% 100%;
+  --border:                   214 32% 91%;
+  --input:                    214 32% 91%;
+  --ring:                     84 85% 35%;
+
+  /* Legacy --gr-* heritage tokens */
+  --gr-bg:              #F5F1E6;
+  --gr-bg2:             #EDEADF;
+  --gr-bg3:             #FFFFFF;
+  --gr-bg4:             #F0ECE0;
+  --gr-green:           #4D7C0F;
+  --gr-green-dim:       rgba(77,124,15,0.06);
+  --gr-green-muted:     rgba(77,124,15,0.12);
+  --gr-border:          rgba(0,0,0,0.08);
+  --gr-border-glow:     rgba(77,124,15,0.25);
+  --gr-text:            #1A1A2E;
+  --gr-text2:           #5A5A6E;
+  --gr-text3:           #8A8A9A;
+  --gr-shadow:          0 4px 24px rgba(0,0,0,0.06);
+  --gr-shadow-sm:       0 2px 8px rgba(0,0,0,0.04);
+  --gr-card-bg:         #FFFFFF;
+  --gr-card-border:     rgba(0,0,0,0.06);
+  --gr-sidebar-bg:      #FFFDF7;
+  --gr-topbar-bg:       rgba(245,241,230,0.92);
+  --gr-input-bg:        rgba(0,0,0,0.03);
+  --gr-input-border:    rgba(0,0,0,0.1);
+  --gr-input-text:      #1A1A2E;
+  --gr-hover-bg:        rgba(0,0,0,0.03);
+  --gr-active-bg:       rgba(77,124,15,0.08);
+  --gr-scrollbar-track: #F5F1E6;
+  --gr-scrollbar-thumb: #D4CFC4;
+  --gr-scrollbar-hover: #4D7C0F;
+  --gr-glass-bg:        rgba(255,255,255,0.85);
+  --gr-glass-border:    rgba(0,0,0,0.06);
+  --gr-badge-bg:        rgba(77,124,15,0.08);
+  --gr-badge-text:      #4D7C0F;
+  --gr-badge-border:    rgba(77,124,15,0.2);
+  --gr-accent-glow:     rgba(77,124,15,0.2);
+  --gr-accent-dim:      rgba(77,124,15,0.06);
 }
 
-.text-glow {
-  text-shadow: 0 0 10px var(--gr-green);
-}
-
-* {
+/* ─────────────────────────────────────────────
+   BASE RESETS & TYPOGRAPHY
+   ───────────────────────────────────────────── */
+*, ::before, ::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-html, body {
-  background: var(--gr-bg);
-  color: var(--gr-text);
-  font-family: var(--gr-font);
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: 'Inter', 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
-  min-height: 100vh;
+  -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
-  transition: background 0.5s ease, font-family 0.3s ease;
+  min-height: 100vh;
+  transition: background-color 0.35s ease, color 0.25s ease;
 }
 
-h1, h2, h3, .rajdhani {
-  font-family: 'Rajdhani', sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-/* ── Utilities ───────────────────────────────────────────── */
-.dot-grid {
-  background-image: radial-gradient(circle, #1a1a1a 1.2px, transparent 1.2px);
-  background-size: 24px 24px;
-}
-
-.glass {
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
-}
-
-.panel {
-  background: var(--gr-bg2);
-  border: 1px solid var(--gr-border);
-  border-radius: var(--gr-radius);
-  padding: 1.5rem;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-  position: relative;
-  transition: all 0.3s ease;
-}
-
-.gr-tag {
-  font-size: 0.65rem;
-  font-weight: 700;
-  padding: 0.25rem 0.75rem;
-  border-radius: 4px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
-}
-
-.tag-green { background: var(--gr-green-dim); color: var(--gr-green); border: 1px solid rgba(34, 255, 92, 0.2); }
-.tag-gray  { background: #1a1a1a; color: #888; border: 1px solid #333; }
-.tag-red   { background: rgba(255, 60, 60, 0.05); color: #ff3c3c; border: 1px solid rgba(255, 60, 60, 0.2); }
-
-/* ── Buttons ─────────────────────────────────────────────── */
-.btn-gr {
-  background: var(--gr-green);
-  color: #000;
-  font-family: 'Rajdhani', sans-serif;
-  font-weight: 800;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  padding: 0.75rem 1.5rem;
-  border: none;
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  letter-spacing: 0.1em;
-  border-radius: 6px;
-  box-shadow: 0 4px 15px rgba(34, 255, 92, 0.2);
-}
-
-.btn-gr:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.1);
-  box-shadow: 0 8px 25px rgba(34, 255, 92, 0.4);
-}
-
-.btn-outline {
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--gr-text);
-  border: 1px solid var(--gr-border2);
-  padding: 0.75rem 1.5rem;
-  font-family: 'Rajdhani', sans-serif;
-  font-weight: 700;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  border-radius: 6px;
-  backdrop-filter: blur(4px);
-  letter-spacing: 0.05em;
-}
-
-.btn-outline:hover {
-  border-color: var(--gr-green);
-  color: var(--gr-green);
-  background: var(--gr-green-dim);
-  box-shadow: 0 0 20px rgba(34, 255, 92, 0.1);
-}
-
-
-/* ── Scrollbars ──────────────────────────────────────────── */
+/* ─────────────────────────────────────────────
+   THEMED SCROLLBARS
+   ───────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: var(--gr-bg); }
-::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #444; }
+::-webkit-scrollbar-track { background: var(--gr-scrollbar-track); }
+::-webkit-scrollbar-thumb { background: var(--gr-scrollbar-thumb); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--gr-scrollbar-hover); }
 
-/* ── Skeletons ───────────────────────────────────────────── */
-.gr-skeleton {
-  background: linear-gradient(90deg, #181818 25%, #222 50%, #181818 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
+/* ─────────────────────────────────────────────
+   GLASS SURFACE UTILITIES
+   Reserved for: Navbar, Drawers, Command Palette,
+   Modals, Dropdowns. Never on data tables.
+   ───────────────────────────────────────────── */
+.glass-panel {
+  background: var(--gr-glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--gr-glass-border);
+  transition: background 0.35s ease, border-color 0.25s ease;
 }
 
-@keyframes shimmer {
-  from { background-position: 200% 0; }
-  to { background-position: -200% 0; }
+.glass-panel-glow {
+  background: var(--gr-glass-bg);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--gr-border-glow);
+  box-shadow: 0 0 30px var(--gr-accent-dim);
+  transition: background 0.35s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+[data-theme="heritage"] .glass-panel {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 1px 12px rgba(0,0,0,0.04);
+}
+
+[data-theme="heritage"] .glass-panel-glow {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 2px 16px var(--gr-accent-dim);
+}
+
+/* ─────────────────────────────────────────────
+   REDUCED MOTION RESPECT
+   ───────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

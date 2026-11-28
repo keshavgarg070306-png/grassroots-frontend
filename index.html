@@ -1,10 +1,32 @@
-<!doctype html>
-<html lang="en">
+﻿<!doctype html>
+<html lang="en" class="dark" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>grassroots-frontend</title>
+    <meta name="description" content="Grassroots Radar — The intelligent talent scouting and recruitment platform for emerging athletes." />
+    <title>Grassroots Radar</title>
+
+    <!-- Anti-flash theme hydration: reads localStorage BEFORE first paint.
+         Sets class + data-theme so CSS custom properties resolve correctly
+         with zero Flash of Unstyled Content (FOUC). -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('gr-theme');
+          var theme = stored === 'heritage' ? 'heritage' : 'dark';
+          var html = document.documentElement;
+          // Remove existing theme classes then apply
+          html.classList.remove('dark', 'heritage');
+          html.setAttribute('data-theme', theme);
+          if (theme === 'dark') html.classList.add('dark');
+        } catch (e) {
+          // localStorage blocked (private mode) — stay dark
+          document.documentElement.classList.add('dark');
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

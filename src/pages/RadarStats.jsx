@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Chart from 'react-apexcharts';
-import { BarChart3, PieChart, Activity, Globe, TrendingUp, Users } from 'lucide-react';
+import { BarChart3, PieChart, Activity, Globe, TrendingUp, Users, Radar } from 'lucide-react';
 import ScoutLayout from '../components/ScoutLayout';
 import TacticalMap from '../components/TacticalMap';
 import api from '../api/axios';
@@ -59,33 +59,39 @@ export default function RadarStats() {
     chart: { type: 'donut', background: 'transparent' },
     labels: Object.keys(stats.byState),
     theme: { mode: 'dark' },
-    colors: ['#00a8ff', '#00ffc4', '#004eff', '#00ff73'],
-    legend: { position: 'bottom', labels: { colors: '#666' } },
-    stroke: { show: false },
-    dataLabels: { enabled: false },
-    tooltip: { theme: 'dark' }
+    colors: ['#00a8ff', '#00ff88', '#ff0055', '#ffaa00', '#9900ff'],
+    legend: { position: 'bottom', labels: { colors: '#888' } },
+    stroke: { show: false }
   };
 
   return (
     <ScoutLayout>
       <div className="sc-stats-view">
         <header className="os-view-header">
-          <div className="header-status">
-            <div className="status-dot pulsing" />
-            <span>INTEL_SYNCHRONIZED</span>
-          </div>
-          <h2>PLATFORM INTELLIGENCE</h2>
+           <div className="header-status">
+              <div className="status-dot live" />
+              <span>RADAR_TELEMETRY // MULTI-SECTOR INTEL</span>
+           </div>
+           <h2>SCOUT RADAR ANALYTICS</h2>
         </header>
 
         {loading ? (
-           <div className="stats-distributed-grid">
-             <div className="side-intel-column"><Skeleton type="card" /><Skeleton type="card" /></div>
-             <div className="main-radar-area"><Skeleton type="card" /></div>
-             <div className="analytics-column"><Skeleton type="card" /><Skeleton type="card" /></div>
-           </div>
+          <div className="stats-distributed-grid">
+             <div className="side-intel-column">
+                <Skeleton height={180} />
+                <Skeleton height={180} />
+             </div>
+             <div className="main-radar-area">
+                <Skeleton height={500} />
+             </div>
+             <div className="analytics-column">
+                <Skeleton height={240} />
+                <Skeleton height={240} />
+             </div>
+          </div>
         ) : (
           <div className="stats-distributed-grid">
-            {/* Left Column: Mission Stats */}
+            {/* Left Column: Macro Numbers */}
             <div className="side-intel-column">
                <div className="os-card hero-stat">
                   <div className="stat-meta"><Users size={16} /> TRACKED NODES</div>

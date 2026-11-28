@@ -1,129 +1,292 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import api from '../api/axios';
-import { User, Shield, Zap, ChevronRight, CheckCircle } from 'lucide-react';
-import './Login.css'; // Reusing base styles
+import { User, Shield, Zap, Mail, Lock, ArrowRight, Eye, EyeOff, AlertCircle, MapPin } from 'lucide-react';
+import './Login.css';
 
 export default function Register() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [form, setForm] = useState({ 
     name: '', 
     email: '', 
     password: '', 
-    role: 'ATHLETE' 
+    role: 'ATHLETE',
+    sport: 'Cricket',
+    ageGroup: 'U19',
+    city: '',
+    state: ''
   });
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState(null);
+
+  const sports = [
+    { key: 'Cricket', label: '🏏 Cricket' },
+    { key: 'Football', label: '⚽ Football' },
+    { key: 'Basketball', label: '🏀 Basketball' },
+    { key: 'Badminton', label: '🏸 Badminton' },
+    { key: 'Athletics', label: '🏃 Athletics' }
+  ];
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
     try {
-      await api.post('/api/auth/register', form);
-      navigate('/login');
+      const { data } = await api.post('/api/auth/register', form);
+      const role = data.role?.toUpperCase();
+      login({ ...data, role });
+      
+      if (role === 'ATHLETE') navigate('/athlete/dashboard');
+      else if (role === 'SCOUT') navigate('/scout/dashboard');
+      else navigate('/feed');
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed.');
+      console.error('Registration error:', err);
+      const msg = err.response?.data?.error || err.response?.data?.message || 'Registration failed. Please check your details.';
+      setError(msg);
     } finally {
       setLoading(false);
     }
   };
 
+  const handleGoogleAuth = () => {
+    setGoogleLoading(true);
+    const backendUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+    window.location.href = `${backendUrl}/oauth2/authorization/google`;
+  };
+
   return (
-    <div className="register-container">
-      {/* Left Side: Visual/Context */}
-      <div className="register-visual">
-        <div className="visual-content">
-          <div style={{ color: 'var(--gr-green)', marginBottom: '1rem' }}><Zap size={32} /></div>
-          <h1 style={{ color: '#fff', fontFamily: 'Rajdhani', fontWeight: 800 }}>AUTHORITY ON THE FIELD</h1>
-          <p style={{ color: '#888', fontSize: '0.9rem', lineHeight: 1.6 }}>
-            Bridge the gap to professional recruitment. Access elite performance metrics, radar analytics, and a global network of verified scouts.
+    <div className="auth-page">
+      <div className="register-card-spacious">
+        {/* Top Header */}
+        <div className="auth-logo-block">
+          <div className="auth-badge">
+            <Zap size={13} />
+            <span>Direct Identity Onboarding</span>
+          </div>
+          <h1 className="auth-logo-title">CREATE YOUR ACCOUNT</h1>
+          <p className="auth-logo-subtitle">
+            Register with your real details to enter the precision scouting network
           </p>
         </div>
-      </div>
 
-      {/* Right Side: Form */}
-      <div className="register-form-side">
-        <div style={{ maxWidth: '400px' }}>
-          <div className="auth-logo-block" style={{ textAlign: 'left', marginBottom: '2rem' }}>
-            <div className="auth-logo-title" style={{ fontSize: '1.5rem' }}>GR RADAR</div>
-            <div className="auth-logo-subtitle">Create Account</div>
+        {error && (
+          <div style={{
+            background: 'rgba(239, 68, 68, 0.12)',
+            border: '1px solid rgba(239, 68, 68, 0.3)',
+            color: '#ef4444',
+            padding: '0.85rem 1.25rem',
+            borderRadius: '12px',
+            marginBottom: '1.5rem',
+            fontSize: '0.85rem',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.65rem'
+          }}>
+            <AlertCircle size={18} />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {/* Full Width Google SSO Button */}
+        <button 
+          type="button" 
+          className="btn-google-sso"
+          onClick={handleGoogleAuth}
+          disabled={googleLoading}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+          </svg>
+          <span>{googleLoading ? 'CONNECTING GOOGLE...' : 'Continue with Google'}</span>
+        </button>
+
+        <div className="auth-divider">
+          <span>OR ENTER ACCOUNT DETAILS</span>
+        </div>
+
+        <form onSubmit={handleSubmit} className="auth-form-spacious">
+          
+          {/* Account Role Selector */}
+          <div className="auth-field">
+            <label className="auth-label">Account Role</label>
+            <div className="role-selector-grid">
+              <button
+                type="button"
+                className={`role-option-card ${form.role === 'ATHLETE' ? 'active' : ''}`}
+                onClick={() => setForm({ ...form, role: 'ATHLETE' })}
+              >
+                <User size={20} />
+                <div>
+                  <div style={{ fontWeight: 800, fontSize: '0.92rem' }}>ATHLETE</div>
+                  <div style={{ fontSize: '0.72rem', opacity: 0.8 }}>Upload reels & get scouted</div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                className={`role-option-card ${form.role === 'SCOUT' ? 'active' : ''}`}
+                onClick={() => setForm({ ...form, role: 'SCOUT' })}
+              >
+                <Shield size={20} />
+                <div>
+                  <div style={{ fontWeight: 800, fontSize: '0.92rem' }}>SCOUT / CLUB</div>
+                  <div style={{ fontSize: '0.72rem', opacity: 0.8 }}>Discover verified talent</div>
+                </div>
+              </button>
+            </div>
           </div>
 
-          <form onSubmit={handleSubmit}>
-            <label className="auth-label">Select Your Role</label>
-            <div className="role-selector">
-              <div 
-                className={`role-card ${form.role === 'ATHLETE' ? 'active' : ''}`}
-                onClick={() => setForm({...form, role: 'ATHLETE'})}
-              >
-                <User size={24} color={form.role === 'ATHLETE' ? 'var(--gr-green)' : '#444'} />
-                <h4>Athlete</h4>
+          {/* Athlete Discipline & Bracket */}
+          {form.role === 'ATHLETE' && (
+            <div className="form-grid-2col">
+              <div className="auth-field">
+                <label className="auth-label">Sport Discipline</label>
+                <div className="auth-input-container">
+                  <select
+                    className="auth-input auth-input-no-icon"
+                    value={form.sport}
+                    onChange={e => setForm({ ...form, sport: e.target.value })}
+                    required
+                    style={{ fontWeight: 700 }}
+                  >
+                    {sports.map(s => (
+                      <option key={s.key} value={s.key}>{s.label}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
-              <div 
-                className={`role-card ${form.role === 'SCOUT' ? 'active' : ''}`}
-                onClick={() => setForm({...form, role: 'SCOUT'})}
-              >
-                <Shield size={24} color={form.role === 'SCOUT' ? 'var(--gr-green)' : '#444'} />
-                <h4>Scout</h4>
+
+              <div className="auth-field">
+                <label className="auth-label">Age Bracket</label>
+                <div className="auth-input-container">
+                  <select
+                    className="auth-input auth-input-no-icon"
+                    value={form.ageGroup}
+                    onChange={e => setForm({ ...form, ageGroup: e.target.value })}
+                    required
+                    style={{ fontWeight: 700 }}
+                  >
+                    <option value="U16">U16 (Under 16)</option>
+                    <option value="U17">U17 (Under 17)</option>
+                    <option value="U19">U19 (Under 19)</option>
+                    <option value="U23">U23 (Under 23)</option>
+                    <option value="SENIOR">Senior (Open Category)</option>
+                  </select>
+                </div>
               </div>
             </div>
+          )}
 
+          {/* Name and Email */}
+          <div className="form-grid-2col">
             <div className="auth-field">
               <label className="auth-label">Full Name</label>
-              <input 
-                type="text" 
-                className="auth-input" 
-                placeholder="Enter your full name"
-                value={form.name}
-                onChange={e => setForm({...form, name: e.target.value})}
-                required 
-              />
+              <div className="auth-input-container">
+                <input 
+                  type="text"
+                  className="auth-input"
+                  placeholder="e.g. Keshav Garg"
+                  value={form.name}
+                  onChange={e => setForm({ ...form, name: e.target.value })}
+                  required
+                />
+                <User size={18} className="input-icon" />
+              </div>
             </div>
 
             <div className="auth-field">
               <label className="auth-label">Email Address</label>
-              <input 
-                type="email" 
-                className="auth-input" 
-                placeholder="scout@elitepro.com"
-                value={form.email}
-                onChange={e => setForm({...form, email: e.target.value})}
-                required 
-              />
+              <div className="auth-input-container">
+                <input 
+                  type="email"
+                  className="auth-input"
+                  placeholder="name@gmail.com"
+                  value={form.email}
+                  onChange={e => setForm({ ...form, email: e.target.value })}
+                  required
+                />
+                <Mail size={18} className="input-icon" />
+              </div>
+            </div>
+          </div>
+
+          {/* Location Fields (City & State) */}
+          <div className="form-grid-2col">
+            <div className="auth-field">
+              <label className="auth-label">City (Optional)</label>
+              <div className="auth-input-container">
+                <input 
+                  type="text"
+                  className="auth-input"
+                  placeholder="e.g. Chandigarh, Mumbai, etc."
+                  value={form.city}
+                  onChange={e => setForm({ ...form, city: e.target.value })}
+                />
+                <MapPin size={18} className="input-icon" />
+              </div>
             </div>
 
             <div className="auth-field">
-              <label className="auth-label">Password</label>
-              <input 
-                type="password" 
-                className="auth-input" 
-                placeholder="••••••••"
-                value={form.password}
-                onChange={e => setForm({...form, password: e.target.value})}
-                required 
-              />
+              <label className="auth-label">State / Region (Optional)</label>
+              <div className="auth-input-container">
+                <input 
+                  type="text"
+                  className="auth-input"
+                  placeholder="e.g. Punjab, Maharashtra, etc."
+                  value={form.state}
+                  onChange={e => setForm({ ...form, state: e.target.value })}
+                />
+                <MapPin size={18} className="input-icon" />
+              </div>
             </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', margin: '2rem 0' }}>
-              <input type="checkbox" required />
-              <span style={{ fontSize: '0.75rem', color: '#666' }}>
-                I agree to the <span style={{ color: '#fff' }}>Terms of Service</span> and <span style={{ color: '#fff' }}>Privacy Policy</span>.
-              </span>
-            </div>
-
-            <button className="btn-authenticate" type="submit" disabled={loading}>
-              {loading ? 'Initializing...' : 'Initialize Profile →'}
-            </button>
-
-            <p className="auth-footer">
-              Already part of the radar? <Link to="/login">Sign In</Link>
-            </p>
-          </form>
-
-          <div style={{ marginTop: '3rem', fontSize: '0.65rem', color: '#333', textAlign: 'center' }}>
-            <Shield size={12} /> SECURE PROFESSIONAL NETWORK 256-BIT AES
           </div>
+
+          {/* Password */}
+          <div className="auth-field">
+            <label className="auth-label">Password</label>
+            <div className="auth-input-container">
+              <input 
+                type={showPassword ? "text" : "password"}
+                className="auth-input"
+                placeholder="Create a secure password (min. 6 characters)"
+                value={form.password}
+                onChange={e => setForm({ ...form, password: e.target.value })}
+                required
+                minLength={6}
+              />
+              <Lock size={18} className="input-icon" />
+              <button 
+                type="button" 
+                className="toggle-password-btn"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label="Toggle password"
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+          </div>
+
+          {/* Submit */}
+          <button 
+            type="submit" 
+            className="btn-authenticate"
+            disabled={loading}
+          >
+            <span>{loading ? 'INITIALIZING IDENTITY...' : 'CREATE ACCOUNT & ENTER'}</span>
+            <ArrowRight size={18} />
+          </button>
+        </form>
+
+        <div className="auth-footer-prompt">
+          <span>Already have an account?</span>
+          <Link to="/login" className="auth-footer-link">Sign In Here</Link>
         </div>
       </div>
     </div>

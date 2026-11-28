@@ -2,19 +2,24 @@
   position: relative;
   width: 100%;
   height: 500px;
-  background: #05050a;
-  border-radius: 12px;
+  background: var(--gr-bg);
+  border-radius: 18px;
   overflow: hidden;
-  border: 1px solid var(--sc-border);
+  border: 1px solid var(--gr-border);
+  box-shadow: var(--gr-shadow-sm);
 }
 
 .leaflet-tactical-container {
   width: 100%;
   height: 100%;
-  filter: hue-rotate(180deg) invert(100%) contrast(1.1) brightness(0.9);
-  /* Note: The above filter is a hack for a generic map, 
-     but CartoDB Dark Matter is already dark, so we'll adjust filter */
+}
+
+[data-theme="dark"] .leaflet-tactical-container {
   filter: grayscale(1) contrast(1.2) brightness(0.8) sepia(1) hue-rotate(160deg);
+}
+
+[data-theme="heritage"] .leaflet-tactical-container {
+  filter: contrast(1.05) brightness(0.95);
 }
 
 .map-hud-overlay {
@@ -26,19 +31,23 @@
 }
 
 .hud-label {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Space Grotesk', monospace;
   font-size: 0.65rem;
-  color: var(--sc-blue);
-  background: rgba(0, 0, 0, 0.8);
-  padding: 0.25rem 0.75rem;
-  border-left: 3px solid var(--sc-blue);
+  color: var(--gr-green);
+  background: var(--gr-topbar-bg);
+  backdrop-filter: blur(10px);
+  padding: 0.35rem 0.85rem;
+  border-left: 3px solid var(--gr-green);
+  border-radius: 4px;
   margin-bottom: 0.5rem;
+  font-weight: 700;
+  box-shadow: var(--gr-shadow-sm);
 }
 
 .hud-coords {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Space Grotesk', monospace;
   font-size: 0.6rem;
-  color: #444;
+  color: var(--gr-text3);
   letter-spacing: 1px;
 }
 
@@ -75,15 +84,16 @@
 
 /* Tactical Popup */
 .tactical-popup .leaflet-popup-content-wrapper {
-  background: rgba(10, 10, 20, 0.95);
-  border: 1px solid var(--sc-blue);
-  border-radius: 8px;
-  color: #fff;
-  backdrop-filter: blur(10px);
+  background: var(--gr-card-bg);
+  border: 1px solid var(--gr-green);
+  border-radius: 12px;
+  color: var(--gr-text);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--gr-shadow);
 }
 
 .tactical-popup .leaflet-popup-tip {
-  background: var(--sc-blue);
+  background: var(--gr-green);
 }
 
 .popup-content {
@@ -93,25 +103,12 @@
 .popup-title {
   font-weight: 800;
   font-size: 0.9rem;
-  color: var(--sc-blue);
+  color: var(--gr-green);
   margin-bottom: 0.25rem;
+  font-family: 'Rajdhani', sans-serif;
 }
 
 .popup-meta {
-  font-size: 0.7rem;
-  color: #888;
-  margin-bottom: 0.5rem;
-}
-
-@media (max-width: 768px) {
-  .tactical-map-wrapper {
-    height: 350px;
-  }
-  .map-hud-overlay {
-    top: 1rem;
-    left: 1rem;
-  }
-  .hud-label {
-    font-size: 0.55rem;
-  }
+  font-size: 0.75rem;
+  color: var(--gr-text2);
 }

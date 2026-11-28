@@ -1,0 +1,112 @@
+import axios from 'axios';
+
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080',
+  timeout: 15000,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+// Request interceptor: Attach JWT token from localStorage
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// Response interceptor: Handle global 401 Unauthorized
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      const currentPath = window.location.pathname;
+      if (currentPath !== '/login' && currentPath !== '/register') {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/login';
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
+// Unified API Service Mappings
+export const authService = {
+  login: (email, password) => api.post('/api/auth/login', { email, password }),
+  register: (data) => api.post('/api/auth/register', data),
+};
+
+export const athleteService = {
+  getProfile: () => api.get('/api/athletes/me'),
+  getPublicProfile: (id) => api.get(`/api/athletes/${id}`),
+  updateProfile: (data) => api.post('/api/athletes/profile', data),
+  saveMetrics: (metrics) => api.post('/api/athletes/metrics', metrics),
+  exportProfile: (id) => api.get(`/api/athletes/${id}/export`, { responseType: 'blob' }),
+};
+
+export const uploadService = {
+  uploadVideo: (file, description, onProgress) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    if (description) {
+      formData.append('description', description);
+    }
+    return api.post('/api/upload/video', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+      onUploadProgress: (progressEvent) => {
+        if (onProgress && progressEvent.total) {
+          const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+          onProgress(percentCompleted);
+        }
+      },
+    });
+  },
+  uploadPhoto: (file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return api.post('/api/upload/photo', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+  },
+};
+
+export const videoAnalysisService = {
+  analyzeVideo: (data) => api.post('/api/ai/analyze-video', data),
+};
+
+export const scoutService = {
+  searchAthletes: (params) => api.get('/api/search/athletes', { params }),
+  getMapPins: () => api.get('/api/search/athletes/map'),
+  shortlist: (athleteId) => api.post(`/api/scout/shortlist/${athleteId}`),
+  removeShortlist: (athleteId) => api.delete(`/api/scout/shortlist/${athleteId}`),
+  getShortlist: () => api.get('/api/scout/shortlist'),
+  getScoutsWhoShortlisted: () => api.get('/api/scout/shortlist/athlete'),
+  exportShortlistPdf: () => api.get('/api/scout/shortlist/export', { responseType: 'blob' }),
+};
+
+export const copilotService = {
+  query: (query, conversationHistory = []) => 
+    api.post('/api/copilot/query', { query, conversationHistory }),
+};
+
+export const reelService = {
+  getReels: () => api.get('/api/reels'),
+  likeReel: (id) => api.post(`/api/reels/${id}/like`),
+};
+
+export const notificationService = {
+  getNotifications: () => api.get('/api/notifications'),
+  markAsRead: (id) => api.post(`/api/notifications/${id}/read`),
+};
+
+export default api;

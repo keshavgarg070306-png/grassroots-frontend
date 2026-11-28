@@ -1,7 +1,7 @@
 .command-palette-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.85);
+  background: rgba(0, 0, 0, 0.65);
   backdrop-filter: blur(10px);
   z-index: 10000;
   display: flex;
@@ -12,11 +12,11 @@
 .command-palette-modal {
   width: 100%;
   max-width: 600px;
-  background: var(--gr-bg3);
-  border: 1px solid var(--gr-border2);
-  border-radius: 12px;
+  background: var(--gr-card-bg);
+  border: 1px solid var(--gr-card-border);
+  border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 50px 100px rgba(0,0,0,1);
+  box-shadow: var(--gr-shadow);
   height: fit-content;
 }
 
@@ -24,8 +24,8 @@
   display: flex;
   align-items: center;
   gap: 1rem;
-  padding: 1.5rem;
-  border-bottom: 1px solid #111;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--gr-border);
 }
 
 .palette-search input {
@@ -33,17 +33,19 @@
   background: transparent;
   border: none;
   outline: none;
-  color: #fff;
+  color: var(--gr-text);
   font-size: 1.1rem;
 }
 
 .esc-tag {
-  font-size: 0.6rem;
-  background: #111;
-  color: #444;
-  padding: 0.2rem 0.4rem;
-  border-radius: 4px;
-  border: 1px solid #222;
+  font-size: 0.65rem;
+  background: var(--gr-input-bg);
+  color: var(--gr-text3);
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--gr-border);
+  font-family: 'Space Grotesk', monospace;
+  font-weight: 700;
 }
 
 .palette-results {
@@ -53,12 +55,13 @@
 }
 
 .results-label {
-  font-size: 0.6rem;
+  font-size: 0.65rem;
   font-weight: 800;
-  color: #333;
+  color: var(--gr-text3);
   letter-spacing: 1px;
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
   margin-left: 0.5rem;
+  text-transform: uppercase;
 }
 
 .palette-item {
@@ -66,15 +69,15 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem 1rem;
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
   transition: all 0.2s;
-  color: #888;
+  color: var(--gr-text2);
 }
 
 .palette-item:hover {
-  background: rgba(0, 255, 65, 0.05);
-  color: #fff;
+  background: var(--gr-hover-bg);
+  color: var(--gr-text);
 }
 
 .palette-item:hover .item-icon {
@@ -89,36 +92,13 @@
 }
 
 .item-icon {
-  color: #444;
+  color: var(--gr-text3);
 }
 
 .palette-empty {
   padding: 2rem;
   text-align: center;
-  color: #333;
-  font-family: monospace;
+  color: var(--gr-text3);
+  font-family: 'Space Grotesk', monospace;
   font-size: 0.8rem;
-}
-
-.palette-footer {
-  padding: 1rem 1.5rem;
-  background: #080808;
-  display: flex;
-  gap: 1.5rem;
-  border-top: 1px solid #111;
-}
-
-.footer-hint {
-  font-size: 0.65rem;
-  color: #444;
-}
-
-@media (max-width: 768px) {
-  .command-palette-modal {
-    width: 95%;
-    max-width: none;
-  }
-  .palette-search {
-    padding: 1rem;
-  }
 }

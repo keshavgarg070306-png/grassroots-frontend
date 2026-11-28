@@ -1,44 +1,60 @@
-.tactical-player-wrapper {
+.tactical-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 4, 8, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  animation: fadeInModal 0.25s ease-out;
+}
+
+@keyframes fadeInModal {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.tactical-modal-content {
   position: relative;
   width: 100%;
-  aspect-ratio: 16/9;
-  background: #000;
-  border-radius: 12px;
+  max-width: 960px;
+  background: #09090f;
+  border: 1px solid rgba(0, 255, 136, 0.25);
+  border-radius: 18px;
   overflow: hidden;
-  border: 1px solid var(--sc-border);
-  box-shadow: 0 20px 50px rgba(0,0,0,0.8);
-}
-
-.tactical-iframe {
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-}
-
-.player-hud {
-  position: absolute;
-  inset: 0;
-  z-index: 10;
-  pointer-events: none;
-  padding: 1.5rem;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 255, 136, 0.08);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
 }
 
-.hud-top {
+.modal-hud-header {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.65rem;
-  color: var(--sc-blue);
-  letter-spacing: 1px;
+  padding: 1rem 1.5rem;
+  background: rgba(14, 14, 22, 0.95);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.hud-recording {
+.modal-hud-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  overflow: hidden;
+}
+
+.rec-indicator {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  font-family: 'Space Grotesk', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #00ff88;
+  letter-spacing: 1px;
 }
 
 .rec-dot {
@@ -46,19 +62,99 @@
   height: 8px;
   background: #ff3e3e;
   border-radius: 50%;
-  animation: blink 1s infinite;
+  box-shadow: 0 0 8px #ff3e3e;
+  animation: blinkRec 1s infinite;
 }
 
-@keyframes blink {
+@keyframes blinkRec {
   0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
+  50% { opacity: 0.25; }
+}
+
+.modal-video-title {
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 400px;
+}
+
+.modal-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.hud-athlete-badge {
+  background: rgba(0, 255, 136, 0.1);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+  color: #00ff88;
+  font-family: 'Space Grotesk', monospace;
+  font-size: 0.68rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+.btn-modal-close {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-modal-close:hover {
+  background: #ff3e3e;
+  border-color: #ff3e3e;
+  color: #ffffff;
+  transform: scale(1.05);
+}
+
+.tactical-player-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tactical-video-element {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+.tactical-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.player-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  padding: 1.25rem;
 }
 
 .hud-corners .corner {
   position: absolute;
-  width: 20px;
-  height: 20px;
-  border: 2px solid rgba(0, 168, 255, 0.3);
+  width: 22px;
+  height: 22px;
+  border: 2px solid rgba(0, 255, 136, 0.4);
 }
 
 .corner.tl { top: 1rem; left: 1rem; border-right: none; border-bottom: none; }
@@ -66,31 +162,46 @@
 .corner.bl { bottom: 1rem; left: 1rem; border-right: none; border-top: none; }
 .corner.br { bottom: 1rem; right: 1rem; border-left: none; border-top: none; }
 
-.hud-athlete-meta {
+.hud-telemetry-badge {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(0, 255, 136, 0.4);
+  color: #00ff88;
+  font-family: 'Space Grotesk', monospace;
+  font-size: 0.65rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 6px;
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.4rem;
+  backdrop-filter: blur(8px);
 }
 
-.hud-tag {
-  background: rgba(0, 168, 255, 0.1);
-  color: var(--sc-blue);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.6rem;
-  padding: 0.25rem 0.5rem;
-  border-left: 2px solid var(--sc-blue);
-  width: fit-content;
+.modal-hud-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8rem 1.5rem;
+  background: rgba(14, 14, 22, 0.95);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: 'Space Grotesk', monospace;
+  font-size: 0.72rem;
+  color: #888899;
+}
+
+.hud-status-chip {
+  color: #00ff88;
+  font-weight: 700;
 }
 
 .player-fallback {
-  height: 400px;
+  padding: 4rem 2rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.5rem;
-  background: #080810;
-  border-radius: 12px;
-  border: 1px dashed #222;
-  color: #333;
+  gap: 1rem;
+  color: #888899;
 }

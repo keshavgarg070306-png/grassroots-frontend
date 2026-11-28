@@ -2,9 +2,10 @@
   position: fixed;
   inset: 0;
   z-index: -1;
-  background-color: #020205;
+  background-color: var(--gr-bg);
   overflow: hidden;
   pointer-events: none;
+  transition: background-color 0.5s ease;
 }
 
 /* Micro-Dot Matrix (Cleaner than full grid) */
@@ -14,6 +15,7 @@
   background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
   background-size: 30px 30px;
   opacity: 0.5;
+  transition: opacity 0.5s ease;
 }
 
 .tactical-bg-layer.theme-athlete .bg-dot-matrix {
@@ -24,12 +26,20 @@
   background-image: radial-gradient(rgba(0, 168, 255, 0.03) 1px, transparent 1px);
 }
 
+/* Heritage theme — subtle warm texture instead of tech dots */
+[data-theme="heritage"] .bg-dot-matrix {
+  background-image: radial-gradient(rgba(14, 124, 107, 0.025) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.4;
+}
+
 /* Ambient Glow Blobs */
 .bg-blobs {
   position: absolute;
   inset: 0;
   filter: blur(100px);
   opacity: 0.15;
+  transition: opacity 0.5s ease;
 }
 
 .blob {
@@ -45,6 +55,15 @@
 
 .tactical-bg-layer.theme-scout .blob {
   background: radial-gradient(circle, rgba(0, 168, 255, 0.4), transparent 70%);
+}
+
+/* Heritage theme — warm, subtle amber/teal blobs */
+[data-theme="heritage"] .blob {
+  background: radial-gradient(circle, rgba(14, 124, 107, 0.15), transparent 70%) !important;
+}
+
+[data-theme="heritage"] .bg-blobs {
+  opacity: 0.08;
 }
 
 .b1 { top: -10%; left: -10%; animation: blob-float 20s infinite alternate; }
@@ -64,12 +83,22 @@
   animation: scan-move 8s linear infinite;
 }
 
+/* Heritage theme — hide scan line for a cleaner feel */
+[data-theme="heritage"] .bg-scan-line {
+  display: none;
+}
+
 .bg-noise {
   position: absolute;
   inset: 0;
   background-image: url('https://grainy-gradients.vercel.app/noise.svg');
   opacity: 0.03;
   mix-blend-mode: overlay;
+}
+
+[data-theme="heritage"] .bg-noise {
+  opacity: 0.015;
+  mix-blend-mode: soft-light;
 }
 
 /* Floating Interactive Nodes */
@@ -84,6 +113,13 @@
 
 .tactical-bg-layer.theme-athlete .node { background: #00ff41; box-shadow: 0 0 10px #00ff41; }
 .tactical-bg-layer.theme-scout .node { background: #00a8ff; box-shadow: 0 0 10px #00a8ff; }
+
+/* Heritage theme — warm, muted accent nodes */
+[data-theme="heritage"] .node {
+  background: #0E7C6B !important;
+  box-shadow: 0 0 6px rgba(14, 124, 107, 0.3) !important;
+  opacity: 0.12;
+}
 
 .n1 { top: 15%; left: 20%; animation: node-float 12s infinite linear; }
 .n2 { top: 45%; right: 25%; animation: node-float 18s infinite linear reverse; }

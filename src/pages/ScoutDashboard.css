@@ -1,50 +1,60 @@
+/* =========================================================
+   SCOUT DASHBOARD & SATELLITE NETWORK CSS
+========================================================= */
+
 .scout-dashboard-split {
   display: flex;
-  height: 100%;
+  height: calc(100vh - 80px);
+  width: 100%;
+  overflow: hidden;
+  background: var(--gr-bg);
 }
 
 /* --- Left Map Panel --- */
 .dashboard-map-panel {
-  width: 60%;
+  flex: 1.3;
   height: 100%;
   position: relative;
   background: #000;
+  border-right: 1px solid var(--gr-border);
 }
 
 .leaflet-full-height {
   height: 100% !important;
   width: 100% !important;
+  z-index: 1;
 }
 
 .panel-overlay-header {
   position: absolute;
-  top: 1.5rem;
-  left: 1.5rem;
+  top: 1.25rem;
+  left: 1.25rem;
   z-index: 500;
   pointer-events: none;
 }
 
 .header-status {
-  background: rgba(0,0,0,0.7);
-  backdrop-filter: blur(5px);
-  padding: 0.5rem 1rem;
-  border-radius: 8px;
-  border: 1px solid var(--sc-border);
+  background: rgba(10, 10, 18, 0.85);
+  backdrop-filter: blur(12px);
+  padding: 0.45rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--gr-border);
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  font-size: 0.65rem;
+  gap: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  color: var(--sc-blue);
+  color: var(--gr-green);
   letter-spacing: 1px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
 }
 
 .status-dot {
   width: 8px;
   height: 8px;
-  background: var(--sc-blue);
+  background: var(--gr-green);
   border-radius: 50%;
-  box-shadow: 0 0 10px var(--sc-blue);
+  box-shadow: 0 0 10px var(--gr-green);
 }
 
 .pulsing {
@@ -57,175 +67,222 @@
   100% { transform: scale(1); opacity: 1; }
 }
 
-/* --- Map Pin --- */
 .glow-pin {
-  width: 12px;
-  height: 12px;
-  background: #00ff41;
+  width: 14px;
+  height: 14px;
+  background: var(--gr-green);
   border-radius: 50%;
   border: 2px solid #fff;
-  box-shadow: 0 0 15px #00ff41;
+  box-shadow: 0 0 15px var(--gr-green);
 }
 
-/* --- Right Data Panel --- */
+/* --- Right Intelligence Panel --- */
 .dashboard-data-panel {
-  width: 40%;
+  flex: 1;
   height: 100%;
-  background: #080810;
-  border-left: 1px solid var(--sc-border);
+  background: var(--gr-bg2);
   overflow-y: auto;
-}
-
-.data-panel-inner {
-  padding: 2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-}
-
-.filter-block {
   padding: 1.5rem;
-  background: #0f0f1a;
-}
-
-.filter-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1.5rem;
-}
-
-.filter-header h3 {
-  font-size: 0.8rem;
-  letter-spacing: 1px;
-  color: #fff;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.result-count {
-  font-size: 0.65rem;
-  font-weight: 800;
-  color: var(--sc-blue);
-  background: var(--sc-blue-dim);
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
-}
-
-.filter-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.sc-input-group {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 1.5rem;
 }
 
-.sc-input-group label {
-  font-size: 0.6rem;
-  font-weight: 800;
-  color: #555;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.sc-input-group select {
-  background: #05050a;
-  border: 1px solid var(--sc-border);
-  color: #fff;
-  padding: 0.6rem;
-  border-radius: 6px;
-  font-size: 0.8rem;
-  cursor: pointer;
-}
-
-.sc-input-group select:focus {
-  border-color: var(--sc-blue);
-  outline: none;
-}
-
-.full-width {
-  width: 100%;
-  justify-content: center;
-}
-
-/* --- Athlete Grid --- */
-.scout-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.25rem;
-}
-
-.athlete-card-intel {
+/* Filter Card */
+.filter-card {
+  background: var(--gr-card-bg);
+  border: 1px solid var(--gr-card-border);
+  border-radius: 16px;
   padding: 1.25rem;
-}
-
-.card-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 1rem;
-}
-
-.athlete-brief h4 {
-  font-size: 0.95rem;
-  margin-bottom: 0.25rem;
-}
-
-.athlete-avatar {
-  width: 32px;
-  height: 32px;
-  background: #222;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1rem;
-  font-weight: 800;
-  color: var(--sc-blue);
-}
-
-.card-mid {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  margin-bottom: 1.25rem;
+  gap: 1rem;
+  box-shadow: var(--gr-shadow-sm);
 }
 
-.meta-row {
+.filter-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.filter-heading {
+  margin: 0;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--gr-text);
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.75rem;
-  color: #888;
 }
 
-.card-actions {
+.filter-controls-grid {
   display: grid;
-  grid-template-columns: 44px 1fr;
+  grid-templateColumns: repeat(3, 1fr);
   gap: 0.75rem;
 }
 
-.sc-btn-primary.mini, .sc-btn-outline.mini {
-  padding: 0.5rem;
-  font-size: 0.75rem;
-  justify-content: center;
-}
-
-.empty-state-card {
+.filter-item {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 1.5rem;
-  padding: 5rem 0;
-  text-align: center;
-  color: #444;
-  font-size: 0.8rem;
+  gap: 0.35rem;
+}
+
+.filter-item label {
+  font-size: 0.68rem;
+  color: var(--gr-text3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 700;
+}
+
+.filter-item select {
+  background: var(--gr-input-bg);
+  border: 1px solid var(--gr-border);
+  color: var(--gr-text);
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.btn-execute-search {
+  background: var(--gr-green);
+  color: #000000;
+  border: none;
+  padding: 0.65rem 1.25rem;
+  border-radius: 10px;
   font-weight: 800;
-  letter-spacing: 1px;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-execute-search:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+/* Scout Athlete Grid */
+.scout-athlete-feed {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.scout-prospect-card {
+  background: var(--gr-card-bg);
+  border: 1px solid var(--gr-card-border);
+  border-radius: 14px;
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  transition: all 0.2s ease;
+  box-shadow: var(--gr-shadow-sm);
+}
+
+.scout-prospect-card:hover {
+  border-color: var(--gr-border-glow);
+  transform: translateY(-2px);
+  box-shadow: var(--gr-shadow);
+}
+
+.prospect-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.prospect-avatar-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--gr-badge-bg);
+  border: 1px solid var(--gr-badge-border);
+  color: var(--gr-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.1rem;
+}
+
+.prospect-title-name {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--gr-text);
+}
+
+.prospect-sport-pill {
+  display: inline-block;
+  background: var(--gr-badge-bg);
+  border: 1px solid var(--gr-badge-border);
+  color: var(--gr-green);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  margin-top: 0.2rem;
+}
+
+.prospect-details-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  color: var(--gr-text2);
+}
+
+.prospect-detail-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.prospect-actions-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.btn-card-action {
+  flex: 1;
+  background: var(--gr-input-bg);
+  border: 1px solid var(--gr-border);
+  color: var(--gr-text);
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-card-action:hover {
+  background: var(--gr-hover-bg);
+  color: #fff;
+}
+
+.btn-card-action.primary {
+  background: var(--gr-green);
+  color: #000;
+  border: none;
+}
+
+.btn-card-action.shortlisted {
+  background: rgba(0, 255, 136, 0.15);
+  color: var(--gr-green);
+  border-color: var(--gr-green);
 }

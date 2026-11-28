@@ -1,15 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Users, Trash2, ChevronRight, Eye, Shield } from 'lucide-react';
+import { Users, Trash2, ChevronRight, Eye, Shield, AlertCircle, RefreshCw, Download, Sparkles } from 'lucide-react';
 import ScoutLayout from '../components/ScoutLayout';
-import api from '../api/axios';
-import './ScoutDashboard.css';
+import { scoutService } from '../services/api';
+import { Button, Card, Badge, Skeleton } from '../components/ui';
+import { staggerContainer, staggerItem } from '../motion/variants';
 
 export default function Prospects() {
   const navigate = useNavigate();
   const [shortlist, setShortlist] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     fetchShortlist();
@@ -18,10 +21,12 @@ export default function Prospects() {
   const fetchShortlist = async () => {
     try {
       setLoading(true);
-      const { data } = await api.get('/api/scout/shortlist');
+      setError(null);
+      const { data } = await scoutService.getShortlist();
       setShortlist(data || []);
     } catch (err) {
-      console.error('Failed to retrieve intelligence shortlist.');
+      setError("Failed to retrieve watchlist data. Satellite downlink connection failure.");
+      console.error('Failed to retrieve intelligence shortlist:', err);
     } finally {
       setLoading(false);
     }
@@ -29,66 +34,145 @@ export default function Prospects() {
 
   const handleRemove = async (athleteId) => {
     try {
-      await api.delete(`/api/scout/shortlist/${athleteId}`);
-      setShortlist(shortlist.filter(item => item.athleteId !== athleteId));
+      await scoutService.removeShortlist(athleteId);
+      setShortlist(prev => prev.filter(item => item.athleteId !== athleteId));
     } catch (err) {
-      console.error('Target release failed.');
+      console.error('Target release failed:', err);
+      alert('Failed to release target. Link status degraded.');
+    }
+  };
+
+  const handleExportPdf = async () => {
+    try {
+      setExporting(true);
+      const response = await scoutService.exportShortlistPdf();
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `scout_shortlist_dossier_${Date.now()}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (err) {
+      console.error('Failed to export PDF:', err);
+      alert('PDF generation failed. Re-attempting handshake.');
+    } finally {
+      setExporting(false);
     }
   };
 
   return (
     <ScoutLayout>
-      <div className="sc-prospects-view" style={{ padding: '3rem' }}>
-        <header className="os-view-header" style={{ marginBottom: '3rem' }}>
-          <div className="header-status" style={{ color: 'var(--sc-blue)' }}>
-            <div className="status-dot pulsing" style={{ background: 'var(--sc-blue)' }} />
-            <span>ACTIVE WATCHLIST: {shortlist.length} NODES</span>
+      <div className="p-6 md:p-10 max-w-7xl mx-auto space-y-8">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-6">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <span className="w-2 h-2 rounded-full bg-[#00ff88] animate-pulse" />
+              <span className="text-[11px] font-mono text-[#00ff88] uppercase tracking-widest">
+                ACTIVE WATCHLIST: {shortlist.length} ATHLETES SHORTLISTED
+              </span>
+            </div>
+            <h1 className="font-display font-bold text-3xl md:text-4xl text-white tracking-wide uppercase m-0">
+              PROSPECTS INTEL DOSSIER
+            </h1>
           </div>
-          <h2 style={{ fontSize: '2rem' }}>PROSPECTS Intel</h2>
-        </header>
 
+          {shortlist.length > 0 && (
+            <Button
+              variant="outline"
+              size="md"
+              onClick={handleExportPdf}
+              loading={exporting}
+              icon={Download}
+              className="border-[#00ff88]/40 text-[#00ff88]"
+            >
+              Export Shortlist PDF
+            </Button>
+          )}
+        </div>
+
+        {/* Content */}
         {loading ? (
-          <div className="os-loader-wrap">
-            <div className="os-loader" style={{ borderTopColor: 'var(--sc-blue)' }} />
-            <span>DECRYPTING SHORTLIST...</span>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <Skeleton type="card" count={3} />
           </div>
+        ) : error ? (
+          <Card variant="solid" className="text-center p-12 border-red-500/30">
+            <AlertCircle size={44} className="text-red-400 mx-auto mb-4" />
+            <h3 className="text-xl font-bold text-white mb-2">TELEMETRY SYNC EXCEPTION</h3>
+            <p className="text-gray-400 text-sm max-w-md mx-auto mb-6">{error}</p>
+            <Button variant="danger" size="md" onClick={fetchShortlist} icon={RefreshCw}>
+              Retry Downlink
+            </Button>
+          </Card>
         ) : shortlist.length > 0 ? (
-          <div className="sc-grid-large" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '2rem' }}>
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            animate="visible"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          >
             {shortlist.map((item) => (
-              <motion.div 
-                key={item.shortlistId}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="sc-card"
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
-                   <div className="sc-tag tag-blue">{item.sport}</div>
-                   <div style={{ color: '#444', fontSize: '0.65rem', fontWeight: 800 }}>ID: GR-{item.athleteId}</div>
-                </div>
-                
-                <h4 style={{ fontSize: '1.25rem', marginBottom: '0.5rem' }}>{item.athleteName}</h4>
-                <p style={{ color: '#888', fontSize: '0.85rem', marginBottom: '1.5rem' }}>{item.city}, {item.state}</p>
-                
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                   <button className="sc-btn-outline mini" onClick={() => handleRemove(item.athleteId)} style={{ color: '#ff3e3e' }}>
-                      <Trash2 size={14} /> RELEASE
-                   </button>
-                   <button className="sc-btn-primary mini" onClick={() => navigate(`/scout/athlete/${item.athleteId}`)}>
-                      <Eye size={14} /> VIEW INTEL
-                   </button>
-                </div>
+              <motion.div key={item.shortlistId} variants={staggerItem}>
+                <Card variant="solid" className="flex flex-col justify-between h-full group hover:border-[#00ff88]/40">
+                  <div>
+                    <div className="flex items-center justify-between mb-4">
+                      <Badge variant="accent">{item.sport || 'Football'}</Badge>
+                      <span className="text-[11px] font-mono text-gray-500">ID: GR-{item.athleteId}</span>
+                    </div>
+
+                    <h3 className="font-display font-bold text-2xl text-white tracking-wide uppercase group-hover:text-[#00ff88] transition-colors m-0">
+                      {item.athleteName}
+                    </h3>
+                    <p className="text-sm text-gray-400 mt-1 mb-6">
+                      {item.city || 'India'} • {item.state || 'National Grid'}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3 pt-4 border-t border-white/5">
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      onClick={() => handleRemove(item.athleteId)}
+                      icon={Trash2}
+                    >
+                      Release
+                    </Button>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={() => navigate(`/scout/athlete/${item.athleteId}`)}
+                      icon={Eye}
+                    >
+                      View Intel
+                    </Button>
+                  </div>
+                </Card>
               </motion.div>
             ))}
-          </div>
+          </motion.div>
         ) : (
-          <div className="sc-panel" style={{ padding: '8rem 0', textAlign: 'center' }}>
-            <Shield size={64} color="#1a1a2e" style={{ marginBottom: '2rem' }} />
-            <h3 style={{ fontSize: '1.2rem', marginBottom: '1rem' }}>Your shortlist is empty</h3>
-            <p style={{ color: '#888', marginBottom: '2.5rem' }}>Discover talent on the Talent Feed and acquire new targets.</p>
-            <button className="sc-btn-primary" onClick={() => navigate('/scout/dashboard')} style={{ margin: '0 auto' }}>
-              GO TO RADAR
-            </button>
-          </div>
+          <Card variant="glass" className="text-center p-16 border-white/5">
+            <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-500 mx-auto mb-6">
+              <Shield size={32} />
+            </div>
+            <h3 className="font-display font-bold text-2xl text-white uppercase tracking-wider mb-2">
+              WATCHLIST EMPTY
+            </h3>
+            <p className="text-gray-400 text-sm max-w-md mx-auto mb-8">
+              No athletes have been bookmarked to your priority watchlist. Browse the live Talent Feed and lock targets.
+            </p>
+            <Button
+              variant="primary"
+              size="md"
+              onClick={() => navigate('/scout/dashboard')}
+              icon={Sparkles}
+            >
+              Explore Talent Feed
+            </Button>
+          </Card>
         )}
       </div>
     </ScoutLayout>

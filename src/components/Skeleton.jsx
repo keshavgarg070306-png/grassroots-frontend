@@ -1,30 +1,25 @@
 import React from 'react';
-import './Skeleton.css';
 
-export default function Skeleton({ type }) {
-  const classes = `skeleton ${type}`;
-  
-  if (type === 'card') {
-    return (
-      <div className="skeleton-card">
-        <div className="skeleton-line title" />
-        <div className="skeleton-line text" />
-        <div className="skeleton-line text short" />
-      </div>
-    );
-  }
+export default function Skeleton({
+  type = 'card', // card, text, avatar, hero, chart
+  className = '',
+  count = 1
+}) {
+  const base = 'animate-pulse bg-white/[0.04] rounded-xl border border-white/[0.05]';
 
-  if (type === 'hero') {
-    return (
-      <div className="skeleton-hero">
-        <div className="skeleton-circle" />
-        <div className="skeleton-group">
-          <div className="skeleton-line title" />
-          <div className="skeleton-line text" />
-        </div>
-      </div>
-    );
-  }
+  const types = {
+    text: 'h-4 w-full rounded-md',
+    avatar: 'w-12 h-12 rounded-2xl',
+    card: 'h-40 w-full rounded-2xl',
+    hero: 'h-52 w-full rounded-2xl',
+    chart: 'h-72 w-full rounded-2xl'
+  };
 
-  return <div className={classes} />;
+  return (
+    <>
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className={`${base} ${types[type]} ${className}`} />
+      ))}
+    </>
+  );
 }

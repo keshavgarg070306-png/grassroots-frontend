@@ -1,21 +1,23 @@
 .register-page {
   min-height: 100vh;
   display: flex;
-  background: #000;
+  background: var(--gr-bg);
+  transition: background 0.4s ease;
 }
 
 /* ── Left — Marketing ── */
 .register-left {
   flex: 1;
   background-image: 
-    linear-gradient(rgba(0,0,0,0.4), #000),
-    url('https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&q=80&w=1200'); /* Professional football pitch */
+    linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.85)),
+    url('https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&q=80&w=1200');
   background-size: cover;
   background-position: center;
   padding: 4rem;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+  color: #ffffff;
 }
 
 @media (max-width: 900px) {
@@ -57,6 +59,7 @@
   line-height: 0.9;
   font-weight: 800;
   margin-bottom: 2rem;
+  color: #ffffff;
 }
 
 .reg-left-heading em {
@@ -66,7 +69,7 @@
 
 .reg-left-desc {
   font-size: 1rem;
-  color: var(--gr-text2);
+  color: rgba(255, 255, 255, 0.75);
   max-width: 440px;
   line-height: 1.6;
 }
@@ -74,12 +77,13 @@
 /* ── Right — Form ── */
 .register-right {
   width: 500px;
-  background: #080808;
+  background: var(--gr-card-bg);
   padding: 4rem;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   border-left: 1px solid var(--gr-border);
+  transition: background 0.4s ease;
 }
 
 @media (max-width: 500px) {
@@ -100,177 +104,27 @@
   transform: rotate(45deg);
 }
 
-.reg-right-logo-name {
+.reg-right-logo-text {
   font-family: 'Rajdhani', sans-serif;
-  font-weight: 700;
+  font-weight: 800;
   font-size: 1.2rem;
+  letter-spacing: 1.5px;
+  color: var(--gr-text);
 }
 
-.reg-heading {
-  font-size: 1.75rem;
-  font-weight: 700;
-  margin-bottom: 0.5rem;
-}
-
-.reg-sub {
-  font-size: 0.85rem;
-  color: var(--gr-text2);
-  margin-bottom: 2.5rem;
-}
-
-.reg-role-label {
-  font-size: 0.65rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--gr-text3);
-  margin-bottom: 1rem;
-}
-
-.reg-role-group {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+.reg-header {
   margin-bottom: 2rem;
 }
 
-.reg-role-card {
-  position: relative;
-  cursor: pointer;
-}
-
-.reg-role-card input {
-  position: absolute;
-  opacity: 0;
-}
-
-.reg-role-card-label {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 1.5rem;
-  background: #111;
-  border: 1px solid var(--gr-border2);
-  border-radius: 4px;
-  transition: all 0.2s;
-}
-
-.reg-role-card:hover .reg-role-card-label {
-  border-color: #444;
-}
-
-.reg-role-card input:checked + .reg-role-card-label {
-  border-color: var(--gr-green);
-  background: var(--gr-green-dim);
-}
-
-.reg-role-icon {
-  font-size: 1.5rem;
+.reg-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--gr-text);
   margin-bottom: 0.5rem;
 }
 
-.reg-role-name {
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-.reg-field {
-  margin-bottom: 1.5rem;
-}
-
-.reg-label {
-  display: block;
-  font-size: 0.65rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--gr-text3);
-  margin-bottom: 0.6rem;
-}
-
-.reg-input-wrap {
-  position: relative;
-}
-
-.reg-input {
-  width: 100%;
-  background: #000;
-  border: 1px solid var(--gr-border2);
-  color: #fff;
-  padding: 0.8rem 1rem 0.8rem 2.8rem;
-  font-size: 0.9rem;
-  outline: none;
-}
-
-.reg-input:focus {
-  border-color: var(--gr-green);
-}
-
-.reg-input-icon {
-  position: absolute;
-  left: 1rem;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--gr-text3);
-}
-
-.reg-terms {
-  display: flex;
-  gap: 0.75rem;
-  margin: 2rem 0;
-  cursor: pointer;
-}
-
-.reg-checkbox {
-  accent-color: var(--gr-green);
-  margin-top: 0.2rem;
-}
-
-.reg-terms-text {
-  font-size: 0.75rem;
+.reg-subtitle {
+  font-size: 0.85rem;
   color: var(--gr-text2);
-  line-height: 1.4;
-}
-
-.reg-terms-text a {
-  color: var(--gr-green);
-  text-decoration: none;
-}
-
-.btn-activate {
-  width: 100%;
-  background: var(--gr-green);
-  color: #000;
-  border: none;
-  padding: 1rem;
-  font-family: 'Rajdhani', sans-serif;
-  font-weight: 800;
-  font-size: 1rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  cursor: pointer;
-}
-
-.btn-activate:hover {
-  box-shadow: 0 0 30px rgba(34, 255, 92, 0.4);
-}
-
-.reg-footer {
-  text-align: center;
-  margin-top: 2rem;
-  font-size: 0.75rem;
-  color: var(--gr-text3);
-}
-
-.reg-footer a {
-  color: var(--gr-green);
-  text-decoration: none;
-}
-
-.reg-secure {
-  text-align: center;
-  margin-top: 2.5rem;
-  font-size: 0.6rem;
-  color: #333;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
