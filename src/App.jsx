@@ -20,6 +20,7 @@ const ScoutNetwork = lazy(() => import("./pages/ScoutNetwork"));
 const Settings = lazy(() => import("./pages/Settings"));
 const TalentFeed = lazy(() => import("./pages/TalentFeed"));
 const ScoutDashboard = lazy(() => import("./pages/ScoutDashboard"));
+const ScoutProfile = lazy(() => import("./pages/ScoutProfile"));
 const Prospects = lazy(() => import("./pages/Prospects"));
 const AthleteDetail = lazy(() => import("./pages/AthleteDetail"));
 const RadarStats = lazy(() => import("./pages/RadarStats"));
@@ -116,6 +117,7 @@ export default function App() {
                   <Route path="/scout/messages" element={<ProtectedRoute role="SCOUT"><PageTransition><Messages /></PageTransition></ProtectedRoute>} />
                   <Route path="/scout/athlete/:id" element={<ProtectedRoute role="SCOUT"><PageTransition><AthleteDetail /></PageTransition></ProtectedRoute>} />
                   <Route path="/scout/stats" element={<ProtectedRoute role="SCOUT"><PageTransition><RadarStats /></PageTransition></ProtectedRoute>} />
+                  <Route path="/scout/profile" element={<ProtectedRoute role="SCOUT"><PageTransition><ScoutProfile /></PageTransition></ProtectedRoute>} />
                   <Route path="/scout/settings" element={<ProtectedRoute role="SCOUT"><PageTransition><Settings /></PageTransition></ProtectedRoute>} />
 
                   {/* Universal Messages Route */}

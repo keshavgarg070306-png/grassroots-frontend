@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
 import { 
   Flame, Radar, Users, MessageSquare, BarChart3, Settings, 
-  LogOut, Bell, Shield, Award 
+  LogOut, Bell, Shield, Award, User
 } from 'lucide-react';
 import './ScoutLayout.css';
 import ThemeToggle from './ThemeToggle';
@@ -26,7 +26,7 @@ export default function ScoutLayout({ children }) {
     { name: 'Discover', path: '/scout/dashboard', icon: <Radar size={18} /> },
     { name: 'Prospects', path: '/scout/prospects', icon: <Users size={18} /> },
     { name: 'Messages', path: '/scout/messages', icon: <MessageSquare size={18} /> },
-    { name: 'Radar Stats', path: '/scout/stats', icon: <BarChart3 size={18} /> },
+    { name: 'My Profile', path: '/scout/profile', icon: <User size={18} /> },
     { name: 'Settings', path: '/scout/settings', icon: <Settings size={18} /> },
   ];
 
