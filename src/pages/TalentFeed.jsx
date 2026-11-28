@@ -1,16 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import AthleteLayout from '../components/AthleteLayout';
 import ScoutLayout from '../components/ScoutLayout';
-import VideoPostCard from '../components/VideoPostCard';
 import VideoReel from '../components/VideoReel';
+import VideoPostCard from '../components/VideoPostCard';
 import { reelService } from '../services/api';
-import { Button, Badge, Input } from '../components/ui';
+import { Button, Badge } from '../components/ui';
 import { 
   Flame, Video, RefreshCw, Plus, LayoutList, 
-  Smartphone, Search, Trophy, Filter, Compass, 
-  Sparkles, Calendar, ShieldCheck, ChevronRight, User
+  Smartphone, Search, ChevronUp, ChevronDown, 
+  Sparkles, ShieldCheck
 } from 'lucide-react';
 import './TalentFeed.css';
 
@@ -83,13 +83,6 @@ const DEMO_DISCOVERY_REELS = [
 
 const SPORTS_CATEGORIES = ['ALL', 'Cricket', 'Football', 'Basketball', 'Badminton', 'Athletics', 'Tennis', 'Kabaddi'];
 
-const TRENDING_PROSPECTS = [
-  { id: 1, name: 'Ranjit Bajaj', sport: 'Cricket', city: 'Chandigarh', rating: '9.4' },
-  { id: 2, name: 'Ishan Gupta', sport: 'Football', city: 'Mumbai', rating: '9.2' },
-  { id: 3, name: 'Priya Verma', sport: 'Basketball', city: 'Bengaluru', rating: '9.0' },
-  { id: 4, name: 'Arjun Nair', sport: 'Athletics', city: 'Kochi', rating: '8.8' }
-];
-
 export default function TalentFeed() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -98,7 +91,10 @@ export default function TalentFeed() {
   const [loading, setLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
-  const [viewMode, setViewMode] = useState('timeline'); // 'timeline' | 'theater'
+  const [viewMode, setViewMode] = useState('reels'); // Default: 'reels' (1 by 1) | 'grid' (timeline)
+  const [currentReelIndex, setCurrentReelIndex] = useState(0);
+
+  const viewportRef = useRef(null);
 
   const isScout = user?.role === 'SCOUT';
   const LayoutWrapper = isScout ? ScoutLayout : AthleteLayout;
@@ -109,9 +105,7 @@ export default function TalentFeed() {
       const { data } = await reelService.getReels();
       const realReels = Array.isArray(data) ? data : (data?.content || []);
       if (realReels && realReels.length > 0) {
-        // Merge real uploaded reels with discovery demo reels
-        const combined = [...realReels, ...DEMO_DISCOVERY_REELS];
-        setReels(combined);
+        setReels([...realReels, ...DEMO_DISCOVERY_REELS]);
       } else {
         setReels(DEMO_DISCOVERY_REELS);
       }
@@ -127,6 +121,72 @@ export default function TalentFeed() {
     fetchFeed();
   }, []);
 
+  // Filter reels
+  const filteredReels = reels.filter(reel => {
+    const matchesCategory = activeFilter === 'ALL' || (reel.sport || 'Cricket').toLowerCase() === activeFilter.toLowerCase();
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return matchesCategory;
+
+    return matchesCategory && (
+      (reel.athleteName || '').toLowerCase().includes(query) ||
+      (reel.description || '').toLowerCase().includes(query) ||
+      (reel.city || '').toLowerCase().includes(query) ||
+      (reel.state || '').toLowerCase().includes(query) ||
+      (reel.sport || '').toLowerCase().includes(query)
+    );
+  });
+
+  // Snap Scroll Helper
+  const scrollToReel = (index) => {
+    if (viewportRef.current) {
+      const targetIndex = Math.max(0, Math.min(index, filteredReels.length - 1));
+      const reelHeight = viewportRef.current.clientHeight;
+      viewportRef.current.scrollTo({
+        top: targetIndex * reelHeight,
+        behavior: 'smooth'
+      });
+      setCurrentReelIndex(targetIndex);
+    }
+  };
+
+  // Scroll listener to update active reel index
+  const handleViewportScroll = () => {
+    if (viewportRef.current) {
+      const reelHeight = viewportRef.current.clientHeight;
+      if (reelHeight > 0) {
+        const index = Math.round(viewportRef.current.scrollTop / reelHeight);
+        if (index !== currentReelIndex && index >= 0 && index < filteredReels.length) {
+          setCurrentReelIndex(index);
+        }
+      }
+    }
+  };
+
+  // Keyboard navigation: ArrowUp / ArrowDown
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (viewMode !== 'reels') return;
+      if (e.key === 'ArrowDown' || e.key === 'j') {
+        e.preventDefault();
+        scrollToReel(currentReelIndex + 1);
+      } else if (e.key === 'ArrowUp' || e.key === 'k') {
+        e.preventDefault();
+        scrollToReel(currentReelIndex - 1);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [currentReelIndex, filteredReels.length, viewMode]);
+
+  // Reset index when filter changes
+  useEffect(() => {
+    setCurrentReelIndex(0);
+    if (viewportRef.current) {
+      viewportRef.current.scrollTop = 0;
+    }
+  }, [activeFilter, searchQuery]);
+
   const handleDeletePost = async (reelId) => {
     if (!window.confirm("Are you sure you want to delete this performance post?")) return;
     try {
@@ -137,54 +197,38 @@ export default function TalentFeed() {
     }
   };
 
-  // Filter by category and search query
-  const filteredReels = reels.filter(reel => {
-    const matchesCategory = activeFilter === 'ALL' || (reel.sport || 'Cricket').toLowerCase() === activeFilter.toLowerCase();
-    const query = searchQuery.trim().toLowerCase();
-    if (!query) return matchesCategory;
-
-    const matchesQuery = 
-      (reel.athleteName || '').toLowerCase().includes(query) ||
-      (reel.description || '').toLowerCase().includes(query) ||
-      (reel.city || '').toLowerCase().includes(query) ||
-      (reel.state || '').toLowerCase().includes(query) ||
-      (reel.sport || '').toLowerCase().includes(query);
-
-    return matchesCategory && matchesQuery;
-  });
-
   return (
     <LayoutWrapper>
-      <div className="talent-feed-page">
+      <div className="talent-feed-page snap-reels-mode">
         
-        {/* Sleek, Compact Sticky Navigation & Filter Bar */}
+        {/* Compact Sticky Top Navigation Bar */}
         <header className="feed-compact-topbar">
           <div className="feed-topbar-row">
             <div className="feed-topbar-left">
               <div className="feed-pulse-indicator" title="Live Talent Radar">
                 <span className="pulse-dot" />
-                <span className="pulse-text">RADAR FEED</span>
+                <span className="pulse-text">REELS RADAR</span>
               </div>
 
-              {/* View Mode Toggle */}
-              <div className="view-mode-toggle" role="group" aria-label="Feed display mode">
+              {/* View Switcher: Reels (1-by-1) vs Grid */}
+              <div className="view-mode-toggle" role="group" aria-label="Feed mode">
                 <button
                   type="button"
-                  className={`view-mode-btn ${viewMode === 'timeline' ? 'active' : ''}`}
-                  onClick={() => setViewMode('timeline')}
-                  title="Timeline Cards Feed"
-                >
-                  <LayoutList size={15} />
-                  <span>Timeline</span>
-                </button>
-                <button
-                  type="button"
-                  className={`view-mode-btn ${viewMode === 'theater' ? 'active' : ''}`}
-                  onClick={() => setViewMode('theater')}
-                  title="Full-Screen Vertical Reels"
+                  className={`view-mode-btn ${viewMode === 'reels' ? 'active' : ''}`}
+                  onClick={() => setViewMode('reels')}
+                  title="One-by-One Snap Reels"
                 >
                   <Smartphone size={15} />
                   <span>Reels</span>
+                </button>
+                <button
+                  type="button"
+                  className={`view-mode-btn ${viewMode === 'grid' ? 'active' : ''}`}
+                  onClick={() => setViewMode('grid')}
+                  title="Multi-Card Timeline Grid"
+                >
+                  <LayoutList size={15} />
+                  <span>Grid</span>
                 </button>
               </div>
             </div>
@@ -196,7 +240,7 @@ export default function TalentFeed() {
                 <input
                   type="text"
                   className="feed-search-input"
-                  placeholder="Search athletes, cities, drills…"
+                  placeholder="Search athletes, drills…"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                 />
@@ -226,7 +270,7 @@ export default function TalentFeed() {
             </div>
           </div>
 
-          {/* Horizontal Sports Filter Pill Bar */}
+          {/* Horizontal Sports Category Pill Bar */}
           <div className="feed-pills-bar">
             <div className="sport-pills-scroll">
               {SPORTS_CATEGORIES.map(sport => {
@@ -245,162 +289,107 @@ export default function TalentFeed() {
             </div>
 
             <div className="feed-counter-badge font-mono">
-              {filteredReels.length} {filteredReels.length === 1 ? 'Clip' : 'Clips'}
+              {filteredReels.length > 0 ? (
+                viewMode === 'reels' 
+                  ? `${currentReelIndex + 1} / ${filteredReels.length}`
+                  : `${filteredReels.length} ${filteredReels.length === 1 ? 'Clip' : 'Clips'}`
+              ) : '0 Clips'}
             </div>
           </div>
         </header>
 
-        {/* Feed Body Content: 2-Column Responsive Layout */}
-        <div className="talent-feed-grid">
-          
-          {/* Main Feed Stream */}
-          <section className="feed-stream-column">
-            {loading ? (
-              <div className="feed-status-card">
-                <RefreshCw size={36} className="spin text-accent" />
-                <h3>Loading Performance Feed</h3>
-                <p>Retrieving authentic athletic footage and match clips…</p>
-              </div>
-            ) : filteredReels.length === 0 ? (
-              <div className="feed-status-card empty">
-                <Video size={48} className="empty-icon" />
-                <h3>No Clips Found</h3>
-                <p>
-                  {searchQuery 
-                    ? `No performance clips matching "${searchQuery}" in ${activeFilter === 'ALL' ? 'any sport' : activeFilter}.`
-                    : `No ${activeFilter} performance clips available right now.`}
-                </p>
-                {!isScout && (
-                  <Button variant="primary" size="sm" onClick={() => navigate('/athlete/profile')}>
-                    <Plus size={15} />
-                    <span>Upload the First Clip</span>
-                  </Button>
-                )}
-              </div>
-            ) : viewMode === 'timeline' ? (
-              /* ========================================================
-                 TIMELINE CARD STREAM (EDITORIAL 4:5 FEED)
-              ======================================================== */
-              <div className="timeline-cards-list">
-                {filteredReels.map((reel) => (
-                  <VideoPostCard 
-                    key={reel.id} 
+        {/* Loading / Empty States */}
+        {loading ? (
+          <div className="feed-status-card">
+            <RefreshCw size={36} className="spin text-accent" />
+            <h3>Loading Performance Reels</h3>
+            <p>Retrieving authentic athletic footage and match clips…</p>
+          </div>
+        ) : filteredReels.length === 0 ? (
+          <div className="feed-status-card empty">
+            <Video size={48} className="empty-icon" />
+            <h3>No Clips Found</h3>
+            <p>
+              {searchQuery 
+                ? `No performance clips matching "${searchQuery}" in ${activeFilter === 'ALL' ? 'any sport' : activeFilter}.`
+                : `No ${activeFilter} performance clips available right now.`}
+            </p>
+            {!isScout && (
+              <Button variant="primary" size="sm" onClick={() => navigate('/athlete/profile')}>
+                <Plus size={15} />
+                <span>Upload the First Clip</span>
+              </Button>
+            )}
+          </div>
+        ) : viewMode === 'reels' ? (
+          /* ========================================================
+             EXCLUSIVE ONE-BY-ONE SNAP REELS STREAM
+          ======================================================== */
+          <div className="reels-stage-wrapper">
+            
+            {/* The One-by-One Snap Scroll Viewport */}
+            <div 
+              className="reels-exclusive-viewport" 
+              ref={viewportRef}
+              onScroll={handleViewportScroll}
+            >
+              {filteredReels.map((reel, idx) => (
+                <div key={reel.id} className="exclusive-reel-slide">
+                  <VideoReel 
                     data={reel} 
                     onDelete={handleDeletePost} 
+                    isActive={idx === currentReelIndex}
                   />
-                ))}
-              </div>
-            ) : (
-              /* ========================================================
-                 REELS THEATER VIEW (FULLSCREEN VERTICAL SNAP)
-              ======================================================== */
-              <div className="theater-stream-box">
-                <div className="theater-reels-scroll">
-                  {filteredReels.map((reel) => (
-                    <VideoReel 
-                      key={reel.id} 
-                      data={reel} 
-                      onDelete={handleDeletePost} 
-                    />
-                  ))}
                 </div>
-              </div>
-            )}
-          </section>
+              ))}
+            </div>
 
-          {/* Right Discovery Sidebar (Desktop Only) */}
-          <aside className="feed-discovery-sidebar">
-            
-            {/* Widget 1: Rising Prospects */}
-            <div className="sidebar-widget-card">
-              <div className="widget-header">
-                <div className="widget-title-row">
-                  <Flame size={16} className="text-accent" />
-                  <h4>Rising Prospects</h4>
-                </div>
-                <span className="widget-badge font-mono">SCOUT PICKS</span>
-              </div>
-
-              <div className="prospects-mini-list">
-                {TRENDING_PROSPECTS.map((p) => (
-                  <div 
-                    key={p.id} 
-                    className="prospect-mini-row"
-                    onClick={() => isScout ? navigate(`/scout/athlete/${p.id}`) : navigate(`/athlete/profile`)}
-                  >
-                    <div className="prospect-mini-avatar">
-                      {p.name.charAt(0)}
-                    </div>
-                    <div className="prospect-mini-info">
-                      <span className="prospect-mini-name">{p.name}</span>
-                      <span className="prospect-mini-sport">{p.sport} • {p.city}</span>
-                    </div>
-                    <div className="prospect-mini-rating font-mono">
-                      ★ {p.rating}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <button 
-                type="button" 
-                className="widget-footer-btn"
-                onClick={() => navigate(isScout ? '/scout/dashboard' : '/athlete/profile')}
+            {/* Desktop Up / Down Floating Navigator */}
+            <div className="reels-nav-controls-desktop" aria-label="Reel navigation">
+              <button
+                type="button"
+                className="reels-arrow-btn"
+                disabled={currentReelIndex === 0}
+                onClick={() => scrollToReel(currentReelIndex - 1)}
+                title="Previous Reel (Arrow Up)"
+                aria-label="Previous Reel"
               >
-                <span>Explore Talent Directory</span>
-                <ChevronRight size={14} />
+                <ChevronUp size={22} />
+              </button>
+
+              <div className="reels-index-indicator font-mono">
+                <span>{currentReelIndex + 1}</span>
+                <span className="reels-index-divider">/</span>
+                <span>{filteredReels.length}</span>
+              </div>
+
+              <button
+                type="button"
+                className="reels-arrow-btn"
+                disabled={currentReelIndex >= filteredReels.length - 1}
+                onClick={() => scrollToReel(currentReelIndex + 1)}
+                title="Next Reel (Arrow Down)"
+                aria-label="Next Reel"
+              >
+                <ChevronDown size={22} />
               </button>
             </div>
 
-            {/* Widget 2: Upcoming Scout Trials */}
-            <div className="sidebar-widget-card">
-              <div className="widget-header">
-                <div className="widget-title-row">
-                  <Calendar size={16} className="text-accent" />
-                  <h4>Upcoming Combines</h4>
-                </div>
-                <span className="widget-badge font-mono">2026 SCHEDULE</span>
-              </div>
-
-              <div className="combines-mini-list">
-                <div className="combine-entry">
-                  <div className="combine-date-box font-mono">
-                    <span className="combine-month">DEC</span>
-                    <span className="combine-day">14</span>
-                  </div>
-                  <div className="combine-details">
-                    <p className="combine-title">North Zone Cricket Combine</p>
-                    <span className="combine-venue">PCA Stadium, Mohali • U19</span>
-                  </div>
-                </div>
-
-                <div className="combine-entry">
-                  <div className="combine-date-box font-mono">
-                    <span className="combine-month">JAN</span>
-                    <span className="combine-day">08</span>
-                  </div>
-                  <div className="combine-details">
-                    <p className="combine-title">Mumbai City FC Academy Trial</p>
-                    <span className="combine-venue">Cooperage Ground, Mumbai • U17</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Widget 3: Scout Network Assurance */}
-            <div className="sidebar-widget-card assurance">
-              <div className="assurance-header">
-                <ShieldCheck size={20} className="text-accent" />
-                <h4>Grassroots Verified</h4>
-              </div>
-              <p className="assurance-desc">
-                Every video is checked for authentic athletic gameplay. Scouts can initiate direct recruitment trials on any prospect.
-              </p>
-            </div>
-
-          </aside>
-
-        </div>
+          </div>
+        ) : (
+          /* ========================================================
+             MULTI-CARD GRID VIEW (FALLBACK)
+          ======================================================== */
+          <div className="timeline-cards-list">
+            {filteredReels.map((reel) => (
+              <VideoPostCard 
+                key={reel.id} 
+                data={reel} 
+                onDelete={handleDeletePost} 
+              />
+            ))}
+          </div>
+        )}
 
       </div>
     </LayoutWrapper>

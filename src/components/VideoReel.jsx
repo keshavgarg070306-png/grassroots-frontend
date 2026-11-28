@@ -2,7 +2,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   Heart, Bookmark, MessageSquare, 
-  Share2, Volume2, VolumeX, User, Send, Check, MapPin, X
+  Share2, Volume2, VolumeX, User, Send, Check, MapPin, X,
+  Play, Pause, Flame, ShieldCheck
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { reelService, scoutService, trialService } from '../services/api';
@@ -10,12 +11,13 @@ import { Button, Badge, Input } from './ui';
 import ReelComments from './ReelComments';
 import './VideoReel.css';
 
-export default function VideoReel({ data, onDelete }) {
+export default function VideoReel({ data, onDelete, isActive = false }) {
   const { user } = useAuth();
   const navigate = useNavigate();
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
+  const [progress, setProgress] = useState(0);
   const [liked, setLiked] = useState(data.isLikedByMe || data.isLiked || false);
   const [likesCount, setLikesCount] = useState(data.likesCount || 0);
   const [commentsCount, setCommentsCount] = useState(data.commentsCount || 0);
@@ -35,25 +37,39 @@ export default function VideoReel({ data, onDelete }) {
 
   const isScout = user?.role === 'SCOUT';
 
+  // Play when this reel becomes the active reel; pause when inactive
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          videoRef.current?.play().then(() => setIsPlaying(true)).catch(() => {});
-        } else {
-          videoRef.current?.pause();
-          setIsPlaying(false);
-        }
-      },
-      { threshold: 0.6 }
-    );
-
-    if (containerRef.current) {
-      observer.observe(containerRef.current);
+    if (isActive) {
+      if (videoRef.current) {
+        videoRef.current.currentTime = 0;
+        videoRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
+      }
+    } else {
+      if (videoRef.current) {
+        videoRef.current.pause();
+        setIsPlaying(false);
+      }
     }
+  }, [isActive]);
 
-    return () => observer.disconnect();
-  }, []);
+  const handleTimeUpdate = () => {
+    if (videoRef.current) {
+      const current = videoRef.current.currentTime;
+      const duration = videoRef.current.duration || 1;
+      setProgress((current / duration) * 100);
+    }
+  };
+
+  const handleTogglePlay = () => {
+    if (videoRef.current) {
+      if (isPlaying) {
+        videoRef.current.pause();
+        setIsPlaying(false);
+      } else {
+        videoRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
+      }
+    }
+  };
 
   const handleToggleLike = async () => {
     const newLiked = !liked;
@@ -135,7 +151,7 @@ export default function VideoReel({ data, onDelete }) {
 
   const handleShare = (e) => {
     e.stopPropagation();
-    const shareUrl = `${window.location.origin}/athlete/performance#post-${data.id}`;
+    const shareUrl = `${window.location.origin}/athlete/feed#reel-${data.id}`;
     if (navigator.clipboard) {
       navigator.clipboard.writeText(shareUrl);
     }
@@ -143,111 +159,163 @@ export default function VideoReel({ data, onDelete }) {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const displayLocation = [data.city, data.state].filter(Boolean).join(', ');
+
+  // Parse clickable hashtags in caption
+  const renderDescriptionWithTags = (text) => {
+    if (!text) return null;
+    const parts = text.split(/(#[a-zA-Z0-9_]+)/g);
+    return parts.map((part, index) => {
+      if (part.startsWith('#')) {
+        return (
+          <span key={index} className="reel-hashtag">
+            {part}{' '}
+          </span>
+        );
+      }
+      return part;
+    });
+  };
+
   return (
-    <div className="video-reel" ref={containerRef} id={`post-${data.id}`}>
-      {data.mediaType === 'PHOTO' ? (
-        <img
-          src={data.videoUrl}
-          alt={data.description || 'Performance post'}
-          className="reel-video"
-          style={{ objectFit: 'contain', background: '#0a0a0a' }}
-        />
-      ) : (
-        <video
-          ref={videoRef}
-          src={data.videoUrl}
-          className="reel-video"
-          loop
-          muted={isMuted}
-          playsInline
-          onClick={() => {
-            if (isPlaying) {
-              videoRef.current?.pause();
-              setIsPlaying(false);
-            } else {
-              videoRef.current?.play().then(() => setIsPlaying(true)).catch(() => {});
-            }
-          }}
-        />
-      )}
+    <div className="video-reel" ref={containerRef} id={`reel-${data.id}`}>
+      
+      {/* Media Element (Video or Photo) */}
+      <div className="reel-media-viewport" onClick={handleTogglePlay}>
+        {data.mediaType === 'PHOTO' ? (
+          <img
+            src={data.videoUrl}
+            alt={data.description || 'Performance highlight'}
+            className="reel-video"
+            style={{ objectFit: 'contain', background: '#0a0a0a' }}
+          />
+        ) : (
+          <video
+            ref={videoRef}
+            src={data.videoUrl}
+            poster={data.thumbnailUrl}
+            className="reel-video"
+            loop
+            muted={isMuted}
+            playsInline
+            onTimeUpdate={handleTimeUpdate}
+          />
+        )}
 
-      {/* Mute Toggle */}
-      {data.mediaType !== 'PHOTO' && (
-        <button 
-          className="reel-sound-toggle"
-          onClick={(e) => {
-            e.stopPropagation();
-            setIsMuted(!isMuted);
-          }}
-          aria-label="Toggle Sound"
-        >
-          {isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-        </button>
-      )}
+        {/* Center Play/Pause Pulsing Indicator */}
+        {data.mediaType !== 'PHOTO' && !isPlaying && (
+          <div className="reel-play-overlay">
+            <div className="reel-play-circle">
+              <Play size={32} className="play-icon-offset" />
+            </div>
+          </div>
+        )}
 
-      {/* Right Social Actions Column */}
+        {/* Subtle Top Gradient for Contrast */}
+        <div className="reel-top-gradient" />
+
+        {/* Subtle Bottom Gradient for Caption Legibility */}
+        <div className="reel-bottom-gradient" />
+      </div>
+
+      {/* Floating Top Controls: Sport Badge & Sound Toggle */}
+      <div className="reel-top-controls">
+        <div className="reel-sport-tag">
+          <Flame size={13} className="text-accent" />
+          <span>{data.sport || 'Cricket'}</span>
+        </div>
+
+        {data.mediaType !== 'PHOTO' && (
+          <button 
+            type="button"
+            className="reel-sound-toggle"
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsMuted(!isMuted);
+            }}
+            aria-label={isMuted ? "Unmute Sound" : "Mute Sound"}
+            title={isMuted ? "Unmute" : "Mute"}
+          >
+            {isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+          </button>
+        )}
+      </div>
+
+      {/* Right Social Action Rail (TikTok / Instagram Style) */}
       <div className="reel-actions">
         {/* Like */}
         <button 
-          className={`reel-action-button ${liked ? 'active' : ''}`} 
+          type="button"
+          className={`reel-action-button ${liked ? 'active-like' : ''}`} 
           onClick={handleToggleLike} 
           title="Like Reel"
+          aria-label="Like"
         >
-          <Heart fill={liked ? "#ef4444" : "none"} color={liked ? "#ef4444" : "white"} size={22} />
+          <Heart fill={liked ? "#ef4444" : "none"} color={liked ? "#ef4444" : "#ffffff"} size={22} />
           <span className="font-mono">{likesCount}</span>
         </button>
 
         {/* Comments Button */}
         <button 
+          type="button"
           className={`reel-action-button ${showComments ? 'active' : ''}`} 
           onClick={() => setShowComments(!showComments)} 
           title="View & Add Comments"
+          aria-label="Comments"
         >
-          <MessageSquare size={22} color="white" />
+          <MessageSquare size={22} color="#ffffff" />
           <span className="font-mono">{commentsCount}</span>
         </button>
-
-        {/* Scout Connect Button */}
-        {isScout && (
-          <button 
-            className="reel-action-button" 
-            onClick={() => setShowConnectModal(true)} 
-            title="Invite to Trial"
-          >
-            <Send size={20} color="white" />
-            <span>Trial</span>
-          </button>
-        )}
 
         {/* Scout Shortlist Button */}
         {isScout && (
           <button 
+            type="button"
             className={`reel-action-button ${shortlisted ? 'active' : ''}`} 
             onClick={handleToggleShortlist} 
-            title="Save to Watchlist"
+            title={shortlisted ? "Saved in Watchlist" : "Save to Watchlist"}
+            aria-label="Watchlist"
           >
-            <Bookmark fill={shortlisted ? "var(--color-accent)" : "none"} color={shortlisted ? "var(--color-accent)" : "white"} size={22} />
+            <Bookmark fill={shortlisted ? "var(--color-accent)" : "none"} color={shortlisted ? "var(--color-accent)" : "#ffffff"} size={22} />
             <span>{shortlisted ? 'Saved' : 'Watch'}</span>
+          </button>
+        )}
+
+        {/* Scout Trial Invite Button */}
+        {isScout && (
+          <button 
+            type="button"
+            className="reel-action-button trial-action" 
+            onClick={() => setShowConnectModal(true)} 
+            title="Invite to Trial"
+            aria-label="Trial"
+          >
+            <Send size={20} color="#ffffff" />
+            <span>Trial</span>
           </button>
         )}
 
         {/* View Profile */}
         <button 
+          type="button"
           className="reel-action-button" 
           onClick={handleViewAthlete} 
           title="View Athlete Profile"
+          aria-label="Profile"
         >
-          <User size={22} color="white" />
+          <User size={22} color="#ffffff" />
           <span>Profile</span>
         </button>
 
         {/* Share */}
         <button 
+          type="button"
           className="reel-action-button" 
           onClick={handleShare} 
           title="Share Reel Link"
+          aria-label="Share"
         >
-          <Share2 size={20} color={copied ? "var(--color-accent)" : "white"} />
+          <Share2 size={20} color={copied ? "var(--color-accent)" : "#ffffff"} />
           <span>{copied ? 'Copied' : 'Share'}</span>
         </button>
       </div>
@@ -262,27 +330,37 @@ export default function VideoReel({ data, onDelete }) {
               <span>{data.athleteName ? data.athleteName.charAt(0).toUpperCase() : 'A'}</span>
             )}
           </div>
+          
           <div className="athlete-text-col" onClick={handleViewAthlete}>
             <div className="athlete-name-row">
               <span className="athlete-reel-name">{data.athleteName || 'Athlete'}</span>
+              <ShieldCheck size={14} className="text-accent" />
               {data.athleteUsername && (
                 <span className="athlete-reel-username">@{data.athleteUsername}</span>
               )}
             </div>
-            <div className="athlete-meta-badges">
-              <Badge variant="accent">{data.sport || 'Cricket'}</Badge>
-              {(data.city || data.state) && (
-                <span className="location-pill">
-                  <MapPin size={11} />
-                  <span>{[data.city, data.state].filter(Boolean).join(', ')}</span>
-                </span>
-              )}
-            </div>
+            {displayLocation && (
+              <span className="location-pill">
+                <MapPin size={11} />
+                <span>{displayLocation}</span>
+              </span>
+            )}
           </div>
         </div>
 
-        <p className="reel-desc">{data.description || 'Performance highlight clip'}</p>
+        {data.description && (
+          <p className="reel-desc">
+            {renderDescriptionWithTags(data.description)}
+          </p>
+        )}
       </div>
+
+      {/* Bottom Scrubber Timeline Bar */}
+      {data.mediaType !== 'PHOTO' && (
+        <div className="reel-scrubber-track">
+          <div className="reel-scrubber-progress" style={{ width: `${progress}%` }} />
+        </div>
+      )}
 
       {/* Comments Drawer (Modal overlay in Theater Mode) */}
       {showComments && (
@@ -311,6 +389,7 @@ export default function VideoReel({ data, onDelete }) {
                 type="button" 
                 className="modal-close-btn" 
                 onClick={() => setShowConnectModal(false)}
+                aria-label="Close"
               >
                 <X size={18} />
               </button>
