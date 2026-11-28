@@ -16,10 +16,11 @@ export function NotificationProvider({ children }) {
   const fetchNotificationsHistory = async () => {
     try {
       const { data } = await notificationService.getNotifications();
+      const items = Array.isArray(data) ? data : (data?.content || []);
       setNotifications(prev => {
         // Merge without duplicates
         const existingIds = new Set(prev.map(n => n.id));
-        const newNotifs = data.filter(n => !existingIds.has(n.id));
+        const newNotifs = items.filter(n => !existingIds.has(n.id));
         const merged = [...prev, ...newNotifs];
         // Sort descending by date
         return merged.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));

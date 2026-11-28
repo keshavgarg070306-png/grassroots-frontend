@@ -102,7 +102,8 @@ export default function AthleteProfile() {
   const fetchOwnReels = async (athleteId) => {
     try {
       const { data } = await reelService.getReels();
-      const athleteReels = (data || []).filter(r => r.athleteId === athleteId);
+      const reelItems = Array.isArray(data) ? data : (data?.content || []);
+      const athleteReels = reelItems.filter(r => r.athleteId === athleteId);
       setMyReels(athleteReels);
       
       if (athleteReels.length > 0 && athleteReels[0].aiMetadata) {

@@ -62,14 +62,16 @@ export default function AthleteDashboard() {
 
       try {
         const { data: reelsData } = await reelService.getReels();
-        setReels((reelsData || []).filter(r => r.athleteId === profileData?.id));
+        const reelItems = Array.isArray(reelsData) ? reelsData : (reelsData?.content || []);
+        setReels(reelItems.filter(r => r.athleteId === profileData?.id));
       } catch (e) {
         console.warn("Reels fetch skipped:", e);
       }
 
       try {
         const { data: scoutsData } = await scoutService.getScoutsWhoShortlisted();
-        setScouts(scoutsData || []);
+        const scoutItems = Array.isArray(scoutsData) ? scoutsData : (scoutsData?.content || []);
+        setScouts(scoutItems);
       } catch (e) {
         console.warn("Scouts fetch skipped:", e);
       }

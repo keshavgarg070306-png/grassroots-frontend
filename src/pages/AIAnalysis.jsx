@@ -68,7 +68,8 @@ export default function AIAnalysis() {
           setProfile(profileData);
         }
 
-        const { data: reelsData } = await reelService.getReels();
+        const { data: rawReels } = await reelService.getReels();
+        const reelsData = Array.isArray(rawReels) ? rawReels : (rawReels?.content || []);
         if (reelsData && reelsData.length > 0) {
           const userReels = reelsData.filter(r => r.athleteId === profileData?.id);
           setReels(userReels.length > 0 ? userReels : reelsData);
