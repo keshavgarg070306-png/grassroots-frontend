@@ -118,6 +118,9 @@ export const reelService = {
   getAthletePosts: (athleteId) => api.get(`/api/reels/athlete/${athleteId}`),
   likeReel: (id) => api.post(`/api/reels/${id}/like`),
   deleteReel: (id) => api.delete(`/api/reels/${id}`),
+  getComments: (postId, page = 0, size = 20) => api.get(`/api/reels/${postId}/comments`, { params: { page, size } }),
+  addComment: (postId, content) => api.post(`/api/reels/${postId}/comments`, { content }),
+  deleteComment: (commentId) => api.delete(`/api/comments/${commentId}`),
 };
 
 export const notificationService = {
