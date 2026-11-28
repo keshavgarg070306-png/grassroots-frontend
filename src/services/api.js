@@ -85,6 +85,9 @@ export const videoAnalysisService = {
 };
 
 export const scoutService = {
+  getMyProfile: () => api.get('/api/scouts/me'),
+  updateProfile: (data) => api.post('/api/scouts/profile', data),
+  getScoutById: (id) => api.get(`/api/scouts/${id}`),
   searchAthletes: (params) => api.get('/api/search/athletes', { params }),
   getMapPins: () => api.get('/api/search/athletes/map'),
   shortlist: (athleteId) => api.post(`/api/scout/shortlist/${athleteId}`),
@@ -92,6 +95,10 @@ export const scoutService = {
   getShortlist: () => api.get('/api/scout/shortlist'),
   getScoutsWhoShortlisted: () => api.get('/api/scout/shortlist/athlete'),
   exportShortlistPdf: () => api.get('/api/scout/shortlist/export', { responseType: 'blob' }),
+};
+
+export const userService = {
+  getPublicProfile: (username) => api.get(`/api/users/profile/${username}`),
 };
 
 export const copilotService = {
