@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import { cn } from "../../lib/utils";
 
 /**
@@ -8,46 +8,31 @@ import { cn } from "../../lib/utils";
  */
 const variantClasses = {
   default:
-    "bg-primary/10 text-primary border border-primary/25 shadow-[0_0_12px_var(--gr-accent-dim)]",
+    "bg-primary text-primary-foreground border border-primary/30",
   secondary:
     "bg-secondary text-secondary-foreground border border-border",
   outline:
     "bg-transparent text-foreground border border-border",
   destructive:
-    "bg-destructive/10 text-destructive border border-destructive/30",
+    "bg-destructive/15 text-destructive border border-destructive/30",
   success:
-    "bg-success/10 text-success border border-success/30",
+    "bg-success/15 text-success border border-success/30",
   warning:
-    "bg-warning/10 text-warning border border-warning/30",
-  cyan:
-    "bg-[#00d0ff]/10 text-[#00d0ff] border border-[#00d0ff]/30",
-  amber:
-    "bg-[#ffb020]/10 text-[#ffb020] border border-[#ffb020]/30",
-};
-
-const dotColors = {
-  default: "bg-primary",
-  secondary: "bg-muted-foreground",
-  outline: "bg-foreground",
-  destructive: "bg-destructive",
-  success: "bg-success",
-  warning: "bg-warning",
-  cyan: "bg-[#00d0ff]",
-  amber: "bg-[#ffb020]",
+    "bg-warning/15 text-warning border border-warning/30",
 };
 
 export function Badge({ children, variant = "default", dot = false, icon: Icon, className, ...props }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full",
-        "text-[11px] font-mono font-bold tracking-wider uppercase select-none",
+        "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px]",
+        "text-xs font-sans font-medium select-none",
         variantClasses[variant] ?? variantClasses.default,
         className
       )}
       {...props}
     >
-      {dot && <span className={cn("w-1.5 h-1.5 rounded-full flex-shrink-0", dotColors[variant])} />}
+      {dot && <span className="w-1.5 h-1.5 rounded-full flex-shrink-0 bg-current" />}
       {Icon && <Icon size={12} />}
       {children}
     </span>

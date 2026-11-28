@@ -24,11 +24,11 @@ export default function Register() {
   const [error, setError] = useState(null);
 
   const sports = [
-    { key: 'Cricket', label: '🏏 Cricket' },
-    { key: 'Football', label: '⚽ Football' },
-    { key: 'Basketball', label: '🏀 Basketball' },
-    { key: 'Badminton', label: '🏸 Badminton' },
-    { key: 'Athletics', label: '🏃 Athletics' }
+    { key: 'Cricket', label: 'Cricket' },
+    { key: 'Football', label: 'Football' },
+    { key: 'Basketball', label: 'Basketball' },
+    { key: 'Badminton', label: 'Badminton' },
+    { key: 'Athletics', label: 'Athletics' }
   ];
 
   const handleSubmit = async (e) => {
@@ -65,11 +65,11 @@ export default function Register() {
         <div className="auth-logo-block">
           <div className="auth-badge">
             <Zap size={13} />
-            <span>Direct Identity Onboarding</span>
+            <span>Join Grassroots Radar</span>
           </div>
           <h1 className="auth-logo-title">CREATE YOUR ACCOUNT</h1>
           <p className="auth-logo-subtitle">
-            Register with your real details to enter the precision scouting network
+            Connect as an athlete to showcase your game, or as a scout to discover emerging talent.
           </p>
         </div>
 

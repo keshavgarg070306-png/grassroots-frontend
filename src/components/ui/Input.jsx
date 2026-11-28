@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import { cn } from "../../lib/utils";
 
 /**
@@ -34,7 +34,7 @@ export function Input({ label, id, icon: Icon, error, className, ...props }) {
         <input
           id={inputId}
           className={cn(
-            "flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm",
+            "flex h-10 w-full rounded-[4px] border border-input bg-card px-3 py-2 text-sm",
             "text-foreground placeholder:text-muted-foreground",
             "transition-colors duration-150",
             "focus-visible:outline-none focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-ring",
@@ -61,7 +61,7 @@ export function Select({ label, id, options = [], error, className, ...props }) 
       <select
         id={selectId}
         className={cn(
-          "flex h-10 w-full rounded-md border border-input bg-card px-3 py-2 text-sm",
+          "flex h-10 w-full rounded-[4px] border border-input bg-card px-3 py-2 text-sm",
           "text-foreground",
           "transition-colors duration-150",
           "focus-visible:outline-none focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-ring",

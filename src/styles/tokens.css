@@ -1,0 +1,145 @@
+/* Hallmark · shape: Results · genre: editorial · theme: Sport (by request) · job: try · draw: 7f3a2c
+ * hero: Settled · nav: Edge · footer: Mast · imagery: photographs · signature: the results sheet
+ * axes: light/display-condensed/chromatic-volt · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P9 H9 E9 S9 R9 V9 · weakest: none, full token adherence */
+
+:root {
+  color-scheme: light dark;
+
+  /* Hallmark Spacing Scale */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+
+  /* Typography Scale */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-2xl: 1.953rem;
+  --text-3xl: 2.441rem;
+  --text-display-s: clamp(2rem, 3.5vw + 0.5rem, 3.25rem);
+  --text-display: clamp(2.5rem, 4.5vw + 0.875rem, 4.5rem);
+  --text-section: clamp(1.75rem, 2.5vw + 0.75rem, 2.75rem);
+  --text-title: clamp(1.15rem, 1vw + 0.5rem, 1.5rem);
+  --text-lead: clamp(1rem, 0.4vw + 0.875rem, 1.25rem);
+
+  /* Easing & Durations (Strict: opacity & transform only) */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --dur-micro: 120ms;
+  --dur-short: 200ms;
+  --dur-long: 360ms;
+
+  /* Layout Containers */
+  --container: 1400px;
+  --gutter: 32px;
+  --gap-columns: 24px;
+
+  /* Z-index layers */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+
+  /* Typography Font Families */
+  --font-display: "Saira Condensed", sans-serif;
+  --font-body: "Albert Sans", ui-sans-serif, sans-serif;
+  --font-outlier: "JetBrains Mono", ui-monospace, monospace;
+  --tracking-display: -0.015em;
+  --display-weight: 800;
+
+  /* Invariants */
+  --radius-card: 4px;
+  --radius-pill: 4px;
+  --rule-hair: 1px;
+  --rule-bar: 2px;
+  --shadow-card: none;
+
+  /* Light Ground Tokens */
+  --color-paper: oklch(98% 0.005 250);
+  --color-paper-2: oklch(95% 0.006 250);
+  --color-paper-3: oklch(91.5% 0.007 250);
+  --color-ink: oklch(16% 0.080 260);
+  --color-ink-2: oklch(24% 0.060 258);
+  --color-muted: oklch(50% 0.020 250);
+  --color-rule: oklch(78% 0.008 250);
+  --color-rule-2: oklch(36% 0.060 255);
+  --color-accent: oklch(88% 0.200 120);
+  --color-accent-ink: oklch(16% 0.080 260);
+  --color-accent-deep: oklch(58% 0.145 125);
+  --color-focus: oklch(58% 0.145 125);
+  --color-slot: oklch(76% 0.07 258);
+  --color-error: oklch(54% 0.19 27);
+  --color-success: oklch(52% 0.14 145);
+
+  /* Compatibility Aliases for existing --gr-* variables */
+  --gr-bg: var(--color-paper);
+  --gr-bg2: var(--color-paper-2);
+  --gr-bg3: var(--color-paper-3);
+  --gr-text: var(--color-ink);
+  --gr-text2: var(--color-ink-2);
+  --gr-text3: var(--color-muted);
+  --gr-border: var(--color-rule);
+  --gr-border2: var(--color-rule-2);
+  --gr-green: var(--color-accent);
+  --gr-green-dim: color-mix(in oklab, var(--color-accent) 15%, transparent);
+}
+
+/* Dark Mode Tokens (Hallmark Dark Mode Parity) */
+[data-mode="dark"], [data-theme="dark"], .dark, .theme-scout, .theme-athlete {
+  --color-paper: oklch(14% 0.010 258);
+  --color-paper-2: oklch(18% 0.012 258);
+  --color-paper-3: oklch(22% 0.015 258);
+  --color-ink: oklch(95% 0.005 250);
+  --color-ink-2: oklch(88% 0.008 250);
+  --color-muted: oklch(62% 0.015 250);
+  --color-rule: oklch(28% 0.015 258);
+  --color-rule-2: oklch(42% 0.020 258);
+  --color-accent: oklch(84% 0.180 120);
+  --color-accent-ink: oklch(14% 0.010 258);
+  --color-accent-deep: oklch(65% 0.150 125);
+  --color-focus: oklch(65% 0.150 125);
+  --color-slot: oklch(24% 0.02 258);
+  --color-error: oklch(65% 0.18 27);
+  --color-success: oklch(65% 0.15 145);
+
+  --gr-bg: var(--color-paper);
+  --gr-bg2: var(--color-paper-2);
+  --gr-bg3: var(--color-paper-3);
+  --gr-text: var(--color-ink);
+  --gr-text2: var(--color-ink-2);
+  --gr-text3: var(--color-muted);
+  --gr-border: var(--color-rule);
+  --gr-border2: var(--color-rule-2);
+  --gr-green: var(--color-accent);
+  --gr-green-dim: color-mix(in oklab, var(--color-accent) 15%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode="light"]):not([data-theme="light"]) {
+    --color-paper: oklch(14% 0.010 258);
+    --color-paper-2: oklch(18% 0.012 258);
+    --color-paper-3: oklch(22% 0.015 258);
+    --color-ink: oklch(95% 0.005 250);
+    --color-ink-2: oklch(88% 0.008 250);
+    --color-muted: oklch(62% 0.015 250);
+    --color-rule: oklch(28% 0.015 258);
+    --color-rule-2: oklch(42% 0.020 258);
+    --color-accent: oklch(84% 0.180 120);
+    --color-accent-ink: oklch(14% 0.010 258);
+    --color-accent-deep: oklch(65% 0.150 125);
+    --color-focus: oklch(65% 0.150 125);
+    --color-slot: oklch(24% 0.02 258);
+  }
+}

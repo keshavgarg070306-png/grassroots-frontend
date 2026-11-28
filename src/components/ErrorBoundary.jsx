@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { AlertTriangle, RotateCw } from 'lucide-react';
 
 export default class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -13,7 +13,7 @@ export default class ErrorBoundary extends React.Component {
 
   componentDidCatch(error, errorInfo) {
     this.setState({ errorInfo });
-    console.error("System Crash:", error, errorInfo);
+    console.error("Application Error:", error, errorInfo);
   }
 
   handleReload = () => {
@@ -25,79 +25,100 @@ export default class ErrorBoundary extends React.Component {
       return (
         <div style={{
           minHeight: '100vh',
-          background: '#000',
-          color: '#ff3e3e',
+          background: 'var(--color-paper-1, #0a0b0e)',
+          color: 'var(--color-ink, #f0f2f5)',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          fontFamily: 'monospace',
           padding: '2rem',
           textAlign: 'center',
-          position: 'relative',
-          overflow: 'hidden'
+          fontFamily: 'var(--font-sans, "Albert Sans", sans-serif)'
         }}>
-          {/* Cyber Scanline */}
           <div style={{
-            position: 'absolute',
-            top: 0, left: 0, right: 0, bottom: 0,
-            background: 'linear-gradient(to bottom, rgba(255,62,62,0.03) 50%, rgba(0,0,0,0.1) 50%)',
-            backgroundSize: '100% 4px',
-            pointerEvents: 'none'
-          }} />
-
-          <AlertTriangle size={64} style={{ marginBottom: '1.5rem', filter: 'drop-shadow(0 0 10px #ff3e3e)' }} />
+            width: '64px',
+            height: '64px',
+            borderRadius: '4px',
+            background: 'rgba(239, 68, 68, 0.12)',
+            border: '1px solid rgba(239, 68, 68, 0.3)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginBottom: '1.5rem',
+            color: '#ef4444'
+          }}>
+            <AlertTriangle size={32} />
+          </div>
           
-          <h1 style={{ fontSize: '2.5rem', fontWeight: 800, margin: '0 0 0.5rem 0', fontFamily: 'Rajdhani, sans-serif', letterSpacing: '2px' }}>
-            CRITICAL_SYSTEM_EXCEPTION
+          <h1 style={{
+            fontSize: '2.5rem',
+            fontWeight: 800,
+            margin: '0 0 0.5rem 0',
+            fontFamily: 'var(--font-heading, "Saira Condensed", sans-serif)',
+            letterSpacing: '0.04em',
+            textTransform: 'uppercase',
+            color: 'var(--color-ink, #ffffff)'
+          }}>
+            Application Error
           </h1>
-          <p style={{ color: '#888', fontSize: '0.9rem', maxWidth: '600px', marginBottom: '2rem', lineHeight: '1.6' }}>
-            The application has encountered a fatal memory access violation or rendering exception. Diagnostic logs have been broadcast to the core console.
+          <p style={{
+            color: 'var(--color-ink-muted, #8b92a5)',
+            fontSize: '0.95rem',
+            maxWidth: '540px',
+            marginBottom: '2rem',
+            lineHeight: 1.6
+          }}>
+            Grassroots Radar encountered an unexpected interface error. Reloading will refresh application state.
           </p>
 
           <div style={{
-            background: 'rgba(255, 62, 62, 0.05)',
-            border: '1px solid rgba(255, 62, 62, 0.2)',
-            padding: '1.5rem',
-            borderRadius: '8px',
-            maxWidth: '800px',
+            background: 'var(--color-paper-2, #12141a)',
+            border: '1px solid var(--color-rule, #262a36)',
+            padding: '1.25rem',
+            borderRadius: '4px',
+            maxWidth: '720px',
             width: '100%',
             textAlign: 'left',
             marginBottom: '2rem',
             overflowX: 'auto',
             fontSize: '0.8rem',
             whiteSpace: 'pre-wrap',
-            color: '#ff8888',
-            maxHeight: '300px'
+            color: 'var(--color-ink-muted, #a0a6b8)',
+            fontFamily: 'var(--font-mono, "JetBrains Mono", monospace)',
+            maxHeight: '260px'
           }}>
-            <strong>DIAGNOSTIC_LOG:</strong>
-            <br />
-            {this.state.error?.toString()}
-            <br /><br />
-            <strong>STACK_TRACE:</strong>
-            <br />
-            {this.state.errorInfo?.componentStack}
+            <strong style={{ color: '#ef4444' }}>Error:</strong> {this.state.error?.toString()}
+            {this.state.errorInfo?.componentStack && (
+              <>
+                <br /><br />
+                <strong style={{ color: 'var(--color-ink, #fff)' }}>Stack Trace:</strong>
+                <br />
+                {this.state.errorInfo.componentStack}
+              </>
+            )}
           </div>
 
           <button 
             onClick={this.handleReload}
             style={{
-              background: '#ff3e3e',
-              color: '#000',
+              background: 'var(--color-accent, oklch(88% 0.200 120))',
+              color: 'var(--color-ink-inverted, #0a0b0e)',
               border: 'none',
-              padding: '0.8rem 1.8rem',
+              padding: '0.75rem 1.75rem',
               borderRadius: '4px',
+              fontFamily: 'var(--font-heading, "Saira Condensed", sans-serif)',
               fontWeight: 800,
-              fontSize: '0.9rem',
+              fontSize: '1rem',
+              letterSpacing: '0.04em',
+              textTransform: 'uppercase',
               cursor: 'pointer',
-              display: 'flex',
+              display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.5rem',
-              boxShadow: '0 0 15px rgba(255, 62, 62, 0.4)',
-              transition: 'all 0.2s'
+              gap: '0.5rem'
             }}
           >
-            <RefreshCw size={16} /> REBOOT MODULE
+            <RotateCw size={16} />
+            <span>Reload Application</span>
           </button>
         </div>
       );

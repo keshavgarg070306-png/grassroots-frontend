@@ -1,0 +1,654 @@
+/* ========================================================
+   SPORT POST CARD STYLES
+   Hallmark Theme: Sport (Editorial Timeline & Athletic Post)
+======================================================== */
+
+.sport-post-card {
+  background: var(--color-paper-2, #12141a);
+  border: 1px solid var(--color-rule, #262a36);
+  border-radius: var(--radius-base, 4px);
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-bottom: 1.5rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 1. Header Bar */
+.post-header-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.post-author-block {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+}
+
+.post-author-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.post-author-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-base, 4px);
+  background: var(--color-paper-3, #181b24);
+  border: 1px solid var(--color-rule, #262a36);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading, "Saira Condensed", sans-serif);
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: var(--color-accent, oklch(88% 0.200 120));
+  overflow: hidden;
+}
+
+.post-author-avatar .avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.post-author-status-dot {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-accent, oklch(88% 0.200 120));
+  border: 2px solid var(--color-paper-2, #12141a);
+}
+
+.post-author-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.post-author-name-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.post-author-name {
+  font-family: var(--font-heading, "Saira Condensed", sans-serif);
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--color-ink, #f0f2f5);
+  margin: 0;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.post-author-username {
+  font-size: 0.8rem;
+  color: var(--color-ink-muted, #8b92a5);
+}
+
+.badge-shield-icon {
+  color: var(--color-accent, oklch(88% 0.200 120));
+  flex-shrink: 0;
+}
+
+.post-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.post-sport-badge {
+  font-family: var(--font-heading, "Saira Condensed", sans-serif);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.15rem 0.45rem;
+  background: rgba(204, 255, 0, 0.12);
+  color: var(--color-accent, oklch(88% 0.200 120));
+  border: 1px solid rgba(204, 255, 0, 0.25);
+  border-radius: var(--radius-base, 4px);
+  line-height: 1;
+}
+
+.post-location-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+  color: var(--color-ink-muted, #8b92a5);
+}
+
+.post-location-tag svg {
+  color: var(--color-accent, oklch(88% 0.200 120));
+}
+
+.post-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.post-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem;
+  font-family: var(--font-heading, "Saira Condensed", sans-serif);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-radius: var(--radius-base, 4px);
+  background: var(--color-accent, oklch(88% 0.200 120));
+  color: var(--color-ink-inverted, #0a0b0e);
+  border: 1px solid var(--color-accent, oklch(88% 0.200 120));
+  cursor: pointer;
+  min-height: 36px;
+  transition: opacity 120ms ease;
+}
+
+.post-action-btn.secondary {
+  background: var(--color-paper-3, #181b24);
+  color: var(--color-ink, #f0f2f5);
+  border-color: var(--color-rule, #262a36);
+}
+
+.post-action-btn:hover {
+  opacity: 0.9;
+}
+
+.post-delete-btn {
+  background: transparent;
+  border: 1px solid var(--color-rule, #262a36);
+  border-radius: var(--radius-base, 4px);
+  color: var(--color-ink-muted, #8b92a5);
+  padding: 0.4rem;
+  cursor: pointer;
+  min-height: 36px;
+  min-width: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+
+.post-delete-btn:hover {
+  color: #ef4444;
+  border-color: #ef4444;
+}
+
+/* 2. Media Stage */
+.post-media-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-height: 580px;
+  background: #000;
+  border: 1px solid var(--color-rule, #262a36);
+  border-radius: var(--radius-base, 4px);
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.post-media-element {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  background: #000;
+}
+
+.media-stage-top-overlay {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.media-sport-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.6rem;
+  background: rgba(10, 11, 14, 0.75);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--color-rule, #262a36);
+  border-radius: var(--radius-base, 4px);
+  font-family: var(--font-heading, "Saira Condensed", sans-serif);
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--color-ink, #f0f2f5);
+  pointer-events: auto;
+}
+
+.media-sound-btn {
+  background: rgba(10, 11, 14, 0.75);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--color-rule, #262a36);
+  color: var(--color-ink, #f0f2f5);
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-base, 4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: border-color 120ms ease;
+}
+
+.media-sound-btn:hover {
+  border-color: var(--color-accent, oklch(88% 0.200 120));
+}
+
+.media-play-indicator {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.play-pulse-circle {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(10, 11, 14, 0.85);
+  border: 2px solid var(--color-accent, oklch(88% 0.200 120));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-accent, oklch(88% 0.200 120));
+  box-shadow: 0 0 20px rgba(204, 255, 0, 0.35);
+}
+
+.play-icon {
+  margin-left: 4px;
+}
+
+.media-bottom-controls {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, transparent 100%);
+  padding: 1.5rem 0.75rem 0.5rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  z-index: 8;
+}
+
+.media-duration-indicator {
+  align-self: flex-end;
+  font-size: 0.75rem;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 0.15rem 0.4rem;
+  border-radius: 2px;
+}
+
+.media-timeline-track {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.media-timeline-bar {
+  height: 100%;
+  background: var(--color-accent, oklch(88% 0.200 120));
+  transition: width 150ms linear;
+}
+
+/* 3. Action Toolbar */
+.post-action-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--color-rule, #262a36);
+  padding-bottom: 0.75rem;
+}
+
+.action-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.action-pill-btn {
+  background: var(--color-paper-1, #0a0b0e);
+  border: 1px solid var(--color-rule, #262a36);
+  border-radius: var(--radius-base, 4px);
+  padding: 0.4rem 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--color-ink, #f0f2f5);
+  font-size: 0.85rem;
+  cursor: pointer;
+  min-height: 40px;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.action-pill-btn:hover {
+  border-color: var(--color-accent, oklch(88% 0.200 120));
+}
+
+.action-pill-btn.active-like {
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+.action-trial-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.85rem;
+  font-family: var(--font-heading, "Saira Condensed", sans-serif);
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: var(--color-accent, oklch(88% 0.200 120));
+  color: var(--color-ink-inverted, #0a0b0e);
+  border: 1px solid var(--color-accent, oklch(88% 0.200 120));
+  border-radius: var(--radius-base, 4px);
+  cursor: pointer;
+  min-height: 40px;
+  transition: opacity 120ms ease;
+}
+
+.action-trial-btn:hover {
+  opacity: 0.9;
+}
+
+/* 4. Caption & Description */
+.post-caption-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.post-caption-text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--color-ink, #f0f2f5);
+}
+
+.post-author-link {
+  font-family: var(--font-heading, "Saira Condensed", sans-serif);
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--color-ink, #f0f2f5);
+  cursor: pointer;
+  margin-right: 0.35rem;
+}
+
+.post-author-link:hover {
+  color: var(--color-accent, oklch(88% 0.200 120));
+}
+
+.post-hashtag {
+  color: var(--color-accent, oklch(88% 0.200 120));
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.post-timestamp-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--color-ink-muted, #8b92a5);
+}
+
+.post-timestamp {
+  font-size: 0.75rem;
+}
+
+/* 5. Quick Comment Input on Card */
+.post-quick-comment-form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--color-paper-1, #0a0b0e);
+  border: 1px solid var(--color-rule, #262a36);
+  border-radius: var(--radius-base, 4px);
+  padding: 0.25rem 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.quick-comment-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--color-ink, #f0f2f5);
+  font-family: var(--font-sans, "Albert Sans", sans-serif);
+  font-size: 0.85rem;
+  padding: 0.4rem;
+}
+
+.quick-comment-input::placeholder {
+  color: var(--color-ink-muted, #8b92a5);
+}
+
+.quick-comment-submit-btn {
+  background: transparent;
+  border: none;
+  color: var(--color-accent, oklch(88% 0.200 120));
+  cursor: pointer;
+  padding: 0.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-base, 4px);
+  min-width: 36px;
+  min-height: 36px;
+  transition: opacity 120ms ease;
+}
+
+.quick-comment-submit-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* 6. Inline Comments Drawer */
+.post-comments-wrapper {
+  margin-top: 0.5rem;
+  border-top: 1px solid var(--color-rule, #262a36);
+  padding-top: 0.75rem;
+}
+
+/* Modal Styles */
+.connect-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 1rem;
+}
+
+.connect-modal-box {
+  background: var(--color-paper-2, #12141a);
+  border: 1px solid var(--color-rule, #262a36);
+  border-radius: var(--radius-base, 4px);
+  max-width: 520px;
+  width: 100%;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.connect-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-heading, "Saira Condensed", sans-serif);
+  font-size: 1.4rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--color-ink, #f0f2f5);
+  margin: 0;
+}
+
+.modal-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--color-ink-muted, #8b92a5);
+  cursor: pointer;
+  padding: 4px;
+}
+
+.modal-subtitle {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--color-ink-muted, #8b92a5);
+  line-height: 1.5;
+}
+
+.modal-success-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 1rem;
+  background: rgba(204, 255, 0, 0.12);
+  border: 1px solid rgba(204, 255, 0, 0.3);
+  border-radius: var(--radius-base, 4px);
+  color: var(--color-accent, oklch(88% 0.200 120));
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.type-toggle-group {
+  display: flex;
+  background: var(--color-paper-1, #0a0b0e);
+  border: 1px solid var(--color-rule, #262a36);
+  border-radius: var(--radius-base, 4px);
+  padding: 3px;
+  gap: 3px;
+}
+
+.type-toggle-btn {
+  flex: 1;
+  padding: 0.45rem;
+  font-family: var(--font-heading, "Saira Condensed", sans-serif);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  border: none;
+  background: transparent;
+  color: var(--color-ink-muted, #8b92a5);
+  cursor: pointer;
+  border-radius: var(--radius-base, 4px);
+}
+
+.type-toggle-btn.active {
+  background: var(--color-accent, oklch(88% 0.200 120));
+  color: var(--color-ink-inverted, #0a0b0e);
+}
+
+.modal-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.form-label {
+  font-family: var(--font-heading, "Saira Condensed", sans-serif);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-ink-muted, #8b92a5);
+}
+
+.form-textarea {
+  background: var(--color-paper-1, #0a0b0e);
+  border: 1px solid var(--color-rule, #262a36);
+  border-radius: var(--radius-base, 4px);
+  padding: 0.65rem;
+  color: var(--color-ink, #f0f2f5);
+  font-family: var(--font-sans, "Albert Sans", sans-serif);
+  font-size: 0.85rem;
+  resize: vertical;
+  outline: none;
+}
+
+.form-textarea:focus {
+  border-color: var(--color-accent, oklch(88% 0.200 120));
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 480px) {
+  .post-media-stage {
+    aspect-ratio: 4 / 5;
+    max-height: 480px;
+  }
+
+  .modal-row-2 {
+    grid-template-columns: 1fr;
+  }
+}

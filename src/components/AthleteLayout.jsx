@@ -1,16 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
 import { 
-  LayoutDashboard, User, Activity, Flame,
-  Shield, Settings, LogOut, Award, Bell,
-  Search, MessageSquare, Sparkles, ChevronDown
+  Flame, User, Shield, MessageSquare, Settings, LogOut, 
+  Bell, Award, CheckCircle2, Menu, X, ChevronRight 
 } from 'lucide-react';
 import './AthleteLayout.css';
-
-import CommandPalette from './CommandPalette';
-import SystemPulse from './SystemPulse';
 import ThemeToggle from './ThemeToggle';
 
 export function formatDisplayName(rawName) {
@@ -20,7 +16,6 @@ export function formatDisplayName(rawName) {
   }
   const cleaned = rawName.replace(/[0-9]+/g, '').replace(/[._-]+/g, ' ').trim();
   if (!cleaned) return 'Athlete';
-  
   return cleaned
     .split(' ')
     .filter(Boolean)
@@ -33,19 +28,8 @@ export default function AthleteLayout({ children }) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const { notifications, unreadCount, wsStatus, markAsRead } = useNotifications();
-  const [isPaletteOpen, setIsPaletteOpen] = useState(false);
-
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.ctrlKey && e.key === 'k') {
-        e.preventDefault();
-        setIsPaletteOpen(true);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  const { notifications, unreadCount, markAsRead } = useNotifications();
+  const [notifOpen, setNotifOpen] = useState(false);
 
   if (!user || user.role !== 'ATHLETE') {
     return null;
@@ -54,167 +38,136 @@ export default function AthleteLayout({ children }) {
   const displayName = formatDisplayName(user.name);
 
   const menuItems = [
-    { name: 'Dashboard', path: '/athlete/dashboard', icon: <LayoutDashboard size={18} /> },
+    { name: 'Talent Feed', path: '/athlete/feed', icon: <Flame size={18} /> },
     { name: 'My Showcase', path: '/athlete/profile', icon: <User size={18} /> },
-    { name: 'Talent Feed', path: '/athlete/performance', icon: <Flame size={18} /> },
     { name: 'Scout Network', path: '/athlete/scout-network', icon: <Shield size={18} /> },
     { name: 'Messages', path: '/athlete/messages', icon: <MessageSquare size={18} /> },
     { name: 'Settings', path: '/athlete/settings', icon: <Settings size={18} /> },
   ];
 
   return (
-    <div className="athlete-os-shell theme-athlete">
-      <CommandPalette isOpen={isPaletteOpen} onClose={() => setIsPaletteOpen(false)} />
-
-      {/* --- Sidebar --- */}
-      <aside className="athlete-os-sidebar">
-        <div className="sidebar-brand" onClick={() => navigate('/athlete/dashboard')} style={{ cursor: 'pointer' }}>
-          <div className="brand-icon">
-            <Award size={20} />
-          </div>
+    <div className="athlete-platform-shell theme-athlete">
+      {/* --- Desktop Sidebar --- */}
+      <aside className="athlete-sidebar">
+        <div className="sidebar-brand" onClick={() => navigate('/athlete/feed')}>
+          <div className="brand-badge">GR</div>
           <div className="brand-text">
-            <h1>GR RADAR</h1>
-            <span>ATHLETE OS v2.0</span>
+            <h1>Grassroots Radar</h1>
+            <span>Athlete Network</span>
           </div>
         </div>
 
-        <nav className="sidebar-nav">
-          {menuItems.map((item) => (
-            <Link 
-              key={item.path} 
-              to={item.path} 
-              className={`nav-item ${location.pathname === item.path ? 'active' : ''}`}
-            >
-              <span className="nav-icon">{item.icon}</span>
-              <span className="nav-label">{item.name}</span>
-              {location.pathname === item.path && <div className="nav-active-indicator" />}
-            </Link>
-          ))}
+        <nav className="sidebar-nav" aria-label="Main Navigation">
+          {menuItems.map((item) => {
+            const isActive = location.pathname === item.path || (item.path === '/athlete/feed' && location.pathname === '/athlete/performance');
+            return (
+              <Link 
+                key={item.path} 
+                to={item.path} 
+                className={`nav-item ${isActive ? 'active' : ''}`}
+              >
+                <span className="nav-icon">{item.icon}</span>
+                <span className="nav-label">{item.name}</span>
+                {isActive && <div className="active-bar" />}
+              </Link>
+            );
+          })}
         </nav>
 
-        <button className="sidebar-logout" onClick={logout}>
-          <LogOut size={16} />
-          <span>Sign Out</span>
-        </button>
-      </aside>
-
-      {/* --- Main Viewport --- */}
-      <div className="athlete-os-main">
-        {/* Topbar with Clean Alignment */}
-        <header className="athlete-os-topbar">
-          <div className="topbar-search">
-            <div className="command-bar" onClick={() => setIsPaletteOpen(true)} style={{ cursor: 'pointer' }}>
-              <Search size={16} />
-              <input type="text" placeholder="Search commands, metrics, scouts..." readOnly />
-              <span className="kbd">CTRL + K</span>
+        <div className="sidebar-footer">
+          <div className="user-profile-summary">
+            <div className="user-avatar-initial">
+              {displayName.charAt(0).toUpperCase()}
+            </div>
+            <div className="user-text-info">
+              <span className="user-name">{displayName}</span>
+              <span className="user-handle">@{user.username || 'athlete'}</span>
             </div>
           </div>
 
-          <div className="topbar-actions" style={{ gap: '1rem' }}>
+          <button className="sidebar-logout-btn" onClick={logout} aria-label="Sign out">
+            <LogOut size={16} />
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* --- Main Viewport --- */}
+      <div className="athlete-viewport">
+        {/* Top Header Bar */}
+        <header className="athlete-topbar">
+          <div className="mobile-brand" onClick={() => navigate('/athlete/feed')}>
+            <span className="brand-volt">GR</span> RADAR
+          </div>
+
+          <div className="topbar-actions">
             <ThemeToggle />
 
-            {/* Quick Copilot Trigger */}
-            <button 
-              className="topbar-btn"
-              onClick={() => setIsCopilotOpen(true)}
-              style={{
-                width: 'auto',
-                padding: '0 0.85rem',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.45rem',
-                background: 'var(--gr-badge-bg)',
-                border: '1px solid var(--gr-badge-border)',
-                borderRadius: '10px',
-                color: 'var(--gr-green)',
-                fontSize: '0.75rem',
-                fontWeight: 700,
-                fontFamily: 'Rajdhani',
-                letterSpacing: '1px',
-                cursor: 'pointer'
-              }}
-            >
-              <Sparkles size={13} />
-              <span>AI COPILOT</span>
-            </button>
-
-            {/* Connection Status */}
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.4rem',
-              fontSize: '0.68rem',
-              color: 'var(--gr-text3)',
-              fontFamily: 'Space Grotesk, monospace',
-              background: 'var(--gr-input-bg)',
-              border: '1px solid var(--gr-border)',
-              padding: '0.35rem 0.65rem',
-              borderRadius: '8px'
-            }}>
-              <span style={{
-                width: '6px',
-                height: '6px',
-                borderRadius: '50%',
-                background: wsStatus === 'CONNECTED' ? '#00c853' : wsStatus === 'CONNECTING' ? '#ffb020' : '#ff4646',
-                boxShadow: wsStatus === 'CONNECTED' ? '0 0 8px #00c853' : 'none'
-              }} />
-              <span>{wsStatus}</span>
-            </div>
-
             {/* Notification Center */}
-            <div className="notification-wrapper">
-              <button className="topbar-btn" aria-label="Notifications">
-                <Bell size={16} />
-                {unreadCount > 0 && <span className="notif-badge">{unreadCount}</span>}
+            <div className="notif-wrapper">
+              <button 
+                className="topbar-icon-btn" 
+                onClick={() => setNotifOpen(!notifOpen)}
+                aria-label="View notifications"
+              >
+                <Bell size={18} />
+                {unreadCount > 0 && <span className="notif-count-pill">{unreadCount}</span>}
               </button>
-              <div className="notif-dropdown">
-                <div className="notif-header">TACTICAL UPDATES</div>
-                <div className="notif-list">
-                  {notifications.length > 0 ? (
-                    notifications.map(n => (
-                      <div key={n.id} className={`notif-item ${n.isRead ? 'read' : ''}`} onClick={() => markAsRead(n.id)}>
-                        <div className="notif-icon">
-                          {n.type === 'SHORTLIST' ? <Shield size={14} /> : <Award size={14} />}
-                        </div>
-                        <div className="notif-text">
-                          <p>{n.message}</p>
-                          <span>{new Date(n.createdAt).toLocaleTimeString()}</span>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="notif-empty">NO ACTIVE ALERTS</div>
-                  )}
-                </div>
-              </div>
-            </div>
 
-            {/* Profile Dropdown with Clean Formatted Name */}
-            <div className="profile-wrapper">
-              <div className="topbar-user" onClick={() => navigate('/athlete/profile')} style={{ cursor: 'pointer' }}>
-                <div className="user-info">
-                  <span className="user-name">{displayName}</span>
-                  <span className="user-tag">PROSPECT</span>
+              {notifOpen && (
+                <div className="notif-menu-panel">
+                  <div className="notif-panel-header">
+                    <h4>Notifications</h4>
+                    <span className="unread-count-text">{unreadCount} unread</span>
+                  </div>
+                  <div className="notif-items-list">
+                    {notifications.length === 0 ? (
+                      <p className="notif-empty">No new notifications</p>
+                    ) : (
+                      notifications.slice(0, 6).map((n) => (
+                        <div 
+                          key={n.id} 
+                          className={`notif-entry ${n.isRead ? 'read' : 'unread'}`}
+                          onClick={() => {
+                            markAsRead(n.id);
+                            if (n.link) navigate(n.link);
+                          }}
+                        >
+                          <p className="notif-title">{n.title}</p>
+                          <p className="notif-message">{n.message}</p>
+                          <span className="notif-time">{new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                        </div>
+                      ))
+                    )}
+                  </div>
                 </div>
-                <div className="user-avatar">
-                  {displayName.charAt(0).toUpperCase()}
-                </div>
-              </div>
-              <div className="profile-dropdown">
-                <button onClick={() => navigate('/athlete/profile')}><User size={14} /> View Dossier</button>
-                <button onClick={() => navigate('/athlete/settings')}><Settings size={14} /> System Config</button>
-                <div className="dropdown-divider" />
-                <button className="logout-btn" onClick={logout}><LogOut size={14} /> Sign Out</button>
-              </div>
+              )}
             </div>
           </div>
         </header>
 
-        <main className="athlete-os-content">
+        {/* Dynamic Page Content */}
+        <main className="athlete-content-area">
           {children}
         </main>
-        <SystemPulse />
       </div>
+
+      {/* --- Mobile Bottom Navigation Bar (Screens <= 768px) --- */}
+      <nav className="mobile-bottom-nav" aria-label="Mobile Navigation">
+        {menuItems.map((item) => {
+          const isActive = location.pathname === item.path || (item.path === '/athlete/feed' && location.pathname === '/athlete/performance');
+          return (
+            <Link 
+              key={item.path} 
+              to={item.path} 
+              className={`mobile-nav-item ${isActive ? 'active' : ''}`}
+            >
+              <span className="mobile-nav-icon">{item.icon}</span>
+              <span className="mobile-nav-label">{item.name.replace('Talent ', '').replace('My ', '')}</span>
+            </Link>
+          );
+        })}
+      </nav>
     </div>
   );
 }

@@ -70,9 +70,9 @@ export default function RadarStats() {
         <header className="os-view-header">
            <div className="header-status">
               <div className="status-dot live" />
-              <span>RADAR_TELEMETRY // MULTI-SECTOR INTEL</span>
+              <span>GEOGRAPHIC TALENT REACH</span>
            </div>
-           <h2>SCOUT RADAR ANALYTICS</h2>
+           <h2>Scout Talent Analytics</h2>
         </header>
 
         {loading ? (
@@ -94,22 +94,22 @@ export default function RadarStats() {
             {/* Left Column: Macro Numbers */}
             <div className="side-intel-column">
                <div className="os-card hero-stat">
-                  <div className="stat-meta"><Users size={16} /> TRACKED NODES</div>
+                  <div className="stat-meta"><Users size={16} /> ATHLETES LOCATED</div>
                   <div className="stat-value">{stats.total}</div>
-                  <div className="stat-trend positive">SYNCED_LIVE</div>
+                  <div className="stat-trend positive">LIVE PROFILES</div>
                </div>
                
                <div className="os-card hero-stat">
-                  <div className="stat-meta"><Globe size={16} /> REGIONS</div>
+                  <div className="stat-meta"><Globe size={16} /> STATES & REGIONS</div>
                   <div className="stat-value">{Object.keys(stats.byState).length}</div>
-                  <div className="stat-trend">ACTIVE_REACH</div>
+                  <div className="stat-trend">ACTIVE COVERAGE</div>
                </div>
             </div>
 
             {/* Center Column: Tactical Map */}
             <div className="main-radar-area">
                <div className="os-card map-panel">
-                  <div className="panel-header"><Radar size={14} /> LIVE_GEOLOCATION_RADAR</div>
+                  <div className="panel-header"><Radar size={14} /> TALENT GEOGRAPHIC MAP</div>
                   <TacticalMap athletes={athletes} />
                </div>
             </div>
@@ -117,12 +117,12 @@ export default function RadarStats() {
             {/* Right Column: Analytics */}
             <div className="analytics-column">
                <div className="os-card chart-mini">
-                  <div className="panel-header"><Activity size={14} /> SPORT_DENSITY</div>
+                  <div className="panel-header"><Activity size={14} /> ATHLETES BY SPORT</div>
                   <Chart options={barOptions} series={[{ data: Object.values(stats.bySport) }]} type="bar" height={200} />
                </div>
 
                <div className="os-card chart-mini">
-                  <div className="panel-header"><PieChart size={14} /> REGIONAL_INTEL</div>
+                  <div className="panel-header"><PieChart size={14} /> REGIONAL DISTRIBUTION</div>
                   <Chart options={donutOptions} series={Object.values(stats.byState)} type="donut" height={200} />
                </div>
             </div>

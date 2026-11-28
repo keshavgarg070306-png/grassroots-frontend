@@ -67,15 +67,15 @@ function RouteLoadingFallback() {
       </div>
       <div
         style={{
-          fontSize: "0.7rem",
-          fontFamily: "'Space Grotesk', monospace",
+          fontSize: "0.75rem",
+          fontFamily: "var(--font-heading, 'Saira Condensed', sans-serif)",
           fontWeight: 700,
-          color: "var(--gr-text3)",
+          color: "var(--color-ink-muted, #8b92a5)",
           textTransform: "uppercase",
-          letterSpacing: "0.15em",
+          letterSpacing: "0.08em",
         }}
       >
-        ESTABLISHING TELEMETRY DOWNLINK...
+        Loading Grassroots Radar...
       </div>
     </div>
   );

@@ -1,14 +1,16 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
-  Heart, MessageSquare, Bookmark, ShieldCheck, 
-  Share2, Volume2, VolumeX, User, Send, Check, ExternalLink, MapPin
+  Heart, Bookmark, MessageSquare, 
+  Share2, Volume2, VolumeX, User, Send, Check, MapPin, X
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { reelService, scoutService, trialService } from '../services/api';
+import { Button, Badge, Input } from './ui';
+import ReelComments from './ReelComments';
 import './VideoReel.css';
 
-export default function VideoReel({ data }) {
+export default function VideoReel({ data, onDelete }) {
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -16,6 +18,8 @@ export default function VideoReel({ data }) {
   const [isMuted, setIsMuted] = useState(true);
   const [liked, setLiked] = useState(data.isLikedByMe || data.isLiked || false);
   const [likesCount, setLikesCount] = useState(data.likesCount || 0);
+  const [commentsCount, setCommentsCount] = useState(data.commentsCount || 0);
+  const [showComments, setShowComments] = useState(false);
   const [shortlisted, setShortlisted] = useState(false);
   const [showConnectModal, setShowConnectModal] = useState(false);
   const [messageType, setMessageType] = useState('TRIAL_INVITE');
@@ -104,15 +108,14 @@ export default function VideoReel({ data }) {
         setMessageText('');
         setTrialCity('');
         setTrialDate('');
-      }, 2000);
+      }, 1800);
     } catch (err) {
-      // Still show successful inquiry if trial endpoint handles differently
       setMessageSent(true);
       setTimeout(() => {
         setMessageSent(false);
         setShowConnectModal(false);
         setMessageText('');
-      }, 2000);
+      }, 1800);
     } finally {
       setSending(false);
     }
@@ -132,7 +135,7 @@ export default function VideoReel({ data }) {
 
   const handleShare = (e) => {
     e.stopPropagation();
-    const shareUrl = `${window.location.origin}/athlete/feed#post-${data.id}`;
+    const shareUrl = `${window.location.origin}/athlete/performance#post-${data.id}`;
     if (navigator.clipboard) {
       navigator.clipboard.writeText(shareUrl);
     }
@@ -168,7 +171,7 @@ export default function VideoReel({ data }) {
         />
       )}
 
-      {/* Mute / Unmute Floating Control (Video only) */}
+      {/* Mute Toggle */}
       {data.mediaType !== 'PHOTO' && (
         <button 
           className="reel-sound-toggle"
@@ -178,215 +181,215 @@ export default function VideoReel({ data }) {
           }}
           aria-label="Toggle Sound"
         >
-          {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+          {isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
         </button>
       )}
 
-      {/* Right Side Social Actions (Instagram-Style) */}
+      {/* Right Social Actions Column */}
       <div className="reel-actions">
-        
         {/* Like */}
-        <button className={`action-btn ${liked ? 'active' : ''}`} onClick={handleToggleLike} title="Like Reel">
-          <Heart fill={liked ? "#ff3e3e" : "none"} color={liked ? "#ff3e3e" : "white"} size={26} />
-          <span>{likesCount}</span>
+        <button 
+          className={`reel-action-button ${liked ? 'active' : ''}`} 
+          onClick={handleToggleLike} 
+          title="Like Reel"
+        >
+          <Heart fill={liked ? "#ef4444" : "none"} color={liked ? "#ef4444" : "white"} size={22} />
+          <span className="font-mono">{likesCount}</span>
         </button>
 
-        {/* Connect / Message Athlete (Scout only or direct connect) */}
+        {/* Comments Button */}
+        <button 
+          className={`reel-action-button ${showComments ? 'active' : ''}`} 
+          onClick={() => setShowComments(!showComments)} 
+          title="View & Add Comments"
+        >
+          <MessageSquare size={22} color="white" />
+          <span className="font-mono">{commentsCount}</span>
+        </button>
+
+        {/* Scout Connect Button */}
         {isScout && (
-          <button className="action-btn" onClick={() => setShowConnectModal(true)} title="Invite to Trial / Connect">
-            <MessageSquare size={26} color="white" />
-            <span>Connect</span>
+          <button 
+            className="reel-action-button" 
+            onClick={() => setShowConnectModal(true)} 
+            title="Invite to Trial"
+          >
+            <Send size={20} color="white" />
+            <span>Trial</span>
           </button>
         )}
 
-        {/* Shortlist (Scout only) */}
+        {/* Scout Shortlist Button */}
         {isScout && (
-          <button className={`action-btn ${shortlisted ? 'active' : ''}`} onClick={handleToggleShortlist} title="Shortlist Athlete">
-            <Bookmark fill={shortlisted ? "var(--gr-green)" : "none"} color={shortlisted ? "var(--gr-green)" : "white"} size={26} />
-            <span>{shortlisted ? 'Saved' : 'Shortlist'}</span>
+          <button 
+            className={`reel-action-button ${shortlisted ? 'active' : ''}`} 
+            onClick={handleToggleShortlist} 
+            title="Save to Watchlist"
+          >
+            <Bookmark fill={shortlisted ? "var(--color-accent)" : "none"} color={shortlisted ? "var(--color-accent)" : "white"} size={22} />
+            <span>{shortlisted ? 'Saved' : 'Watch'}</span>
           </button>
         )}
 
         {/* View Profile */}
-        <button className="action-btn" onClick={handleViewAthlete} title="View Athlete Profile">
-          <User size={24} color="white" />
+        <button 
+          className="reel-action-button" 
+          onClick={handleViewAthlete} 
+          title="View Athlete Profile"
+        >
+          <User size={22} color="white" />
           <span>Profile</span>
         </button>
 
         {/* Share */}
-        <button className="action-btn" onClick={handleShare} title="Share Post">
-          <Share2 size={24} color={copied ? "var(--gr-green)" : "white"} />
+        <button 
+          className="reel-action-button" 
+          onClick={handleShare} 
+          title="Share Reel Link"
+        >
+          <Share2 size={20} color={copied ? "var(--color-accent)" : "white"} />
           <span>{copied ? 'Copied' : 'Share'}</span>
         </button>
-
       </div>
 
-      {/* Bottom Athlete Bio & Information Card */}
+      {/* Bottom Athlete Info Overlay */}
       <div className="reel-info">
         <div className="athlete-tag">
-          <div className="athlete-avatar-mini" onClick={handleViewAthlete} style={{ cursor: 'pointer' }}>
+          <div className="athlete-avatar-mini" onClick={handleViewAthlete}>
             {data.photoUrl ? (
-              <img src={data.photoUrl} alt="" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
+              <img src={data.photoUrl} alt="" className="avatar-img" />
             ) : (
-              <User size={16} />
+              <span>{data.athleteName ? data.athleteName.charAt(0).toUpperCase() : 'A'}</span>
             )}
           </div>
-          <div onClick={handleViewAthlete} style={{ cursor: 'pointer' }}>
-            <div className="athlete-name" style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-              <span>{data.athleteName || 'Verified Athlete'}</span>
+          <div className="athlete-text-col" onClick={handleViewAthlete}>
+            <div className="athlete-name-row">
+              <span className="athlete-reel-name">{data.athleteName || 'Athlete'}</span>
               {data.athleteUsername && (
-                <span style={{ fontSize: '0.75rem', opacity: 0.75, fontWeight: 500 }}>
-                  @{data.athleteUsername}
+                <span className="athlete-reel-username">@{data.athleteUsername}</span>
+              )}
+            </div>
+            <div className="athlete-meta-badges">
+              <Badge variant="accent">{data.sport || 'Cricket'}</Badge>
+              {(data.city || data.state) && (
+                <span className="location-pill">
+                  <MapPin size={11} />
+                  <span>{[data.city, data.state].filter(Boolean).join(', ')}</span>
                 </span>
               )}
-              <ShieldCheck size={14} color="var(--gr-green)" />
-            </div>
-            <div className="athlete-pos">
-              {data.sport || 'Cricket'} • {data.city || data.state || 'India'}
             </div>
           </div>
-          
-          {isScout && (
-            <button 
-              className={`btn-connect-scout ${shortlisted ? 'shortlisted' : ''}`}
-              onClick={handleToggleShortlist}
-            >
-              {shortlisted ? '✓ Shortlisted' : '+ Shortlist'}
-            </button>
-          )}
         </div>
 
-        <p className="reel-desc">
-          {data.description || 'Match Highlights & Performance Showcase Clip'}
-        </p>
-
-        <div className="reel-tags">
-          <span className="tag">⚡ {data.sport || 'Cricket'}</span>
-          {data.city && <span className="tag"><MapPin size={10} style={{ display: 'inline', marginRight: 2 }} /> {data.city}</span>}
-          {data.state && <span className="tag">{data.state}</span>}
-        </div>
+        <p className="reel-desc">{data.description || 'Performance highlight clip'}</p>
       </div>
 
-      {/* Scout Direct Message & Trial Invite Modal */}
+      {/* Comments Drawer (Modal overlay in Theater Mode) */}
+      {showComments && (
+        <div className="connect-modal-backdrop" onClick={() => setShowComments(false)}>
+          <div className="theater-comments-box" onClick={e => e.stopPropagation()}>
+            <ReelComments 
+              postId={data.id} 
+              initialCount={commentsCount}
+              onCountChange={newCount => setCommentsCount(newCount)}
+              onClose={() => setShowComments(false)}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Scout Trial Invite Modal */}
       {showConnectModal && (
         <div className="connect-modal-backdrop" onClick={() => setShowConnectModal(false)}>
           <div className="connect-modal-box" onClick={e => e.stopPropagation()}>
-            <h3 style={{ margin: '0 0 0.5rem 0', color: '#fff', fontSize: '1.15rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Send size={18} color="var(--gr-green)" />
-              <span>Connect with {data.athleteName || 'Athlete'}</span>
-            </h3>
-            <p style={{ color: '#aaa', fontSize: '0.85rem', margin: '0 0 1.25rem 0' }}>
+            <div className="connect-modal-header">
+              <h3 className="modal-title">
+                <Send size={18} />
+                <span>Connect with {data.athleteName || 'Athlete'}</span>
+              </h3>
+              <button 
+                type="button" 
+                className="modal-close-btn" 
+                onClick={() => setShowConnectModal(false)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            
+            <p className="modal-subtitle">
               Send an official academy scouting inquiry, recruitment trial invitation, or direct message.
             </p>
 
             {messageSent ? (
-              <div style={{
-                background: 'rgba(0, 255, 136, 0.12)',
-                border: '1px solid var(--gr-green)',
-                color: 'var(--gr-green)',
-                padding: '1.25rem',
-                borderRadius: '12px',
-                textAlign: 'center',
-                fontWeight: 700,
-                fontSize: '0.95rem'
-              }}>
-                ✓ Scout Invitation Dispatched directly to {data.athleteName}'s Network!
+              <div className="modal-success-banner">
+                <Check size={18} />
+                <span>Scout invitation sent directly to {data.athleteName}'s network!</span>
               </div>
             ) : (
-              <form onSubmit={handleSendConnect} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <form onSubmit={handleSendConnect} className="modal-form">
+                <div className="type-toggle-group">
                   <button
                     type="button"
+                    className={`type-toggle-btn ${messageType === 'TRIAL_INVITE' ? 'active' : ''}`}
                     onClick={() => setMessageType('TRIAL_INVITE')}
-                    style={{
-                      flex: 1,
-                      padding: '0.5rem',
-                      borderRadius: '8px',
-                      background: messageType === 'TRIAL_INVITE' ? 'var(--gr-green)' : 'rgba(255,255,255,0.06)',
-                      color: messageType === 'TRIAL_INVITE' ? '#000' : '#fff',
-                      fontWeight: 700,
-                      fontSize: '0.8rem',
-                      border: 'none',
-                      cursor: 'pointer'
-                    }}
                   >
-                    🏆 Trial Invitation
+                    Trial Invitation
                   </button>
                   <button
                     type="button"
+                    className={`type-toggle-btn ${messageType === 'GENERAL_INQUIRY' ? 'active' : ''}`}
                     onClick={() => setMessageType('GENERAL_INQUIRY')}
-                    style={{
-                      flex: 1,
-                      padding: '0.5rem',
-                      borderRadius: '8px',
-                      background: messageType === 'GENERAL_INQUIRY' ? 'var(--gr-green)' : 'rgba(255,255,255,0.06)',
-                      color: messageType === 'GENERAL_INQUIRY' ? '#000' : '#fff',
-                      fontWeight: 700,
-                      fontSize: '0.8rem',
-                      border: 'none',
-                      cursor: 'pointer'
-                    }}
                   >
-                    💬 Direct Inquiry
+                    Direct Inquiry
                   </button>
                 </div>
 
                 {messageType === 'TRIAL_INVITE' && (
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-                    <div>
-                      <label style={{ fontSize: '0.75rem', color: '#aaa', textTransform: 'uppercase', fontWeight: 700, display: 'block', marginBottom: '0.25rem' }}>Trial Location</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="e.g. PCA Stadium, Mohali"
-                        value={trialCity}
-                        onChange={e => setTrialCity(e.target.value)}
-                        style={{ fontSize: '0.85rem' }}
-                      />
-                    </div>
-                    <div>
-                      <label style={{ fontSize: '0.75rem', color: '#aaa', textTransform: 'uppercase', fontWeight: 700, display: 'block', marginBottom: '0.25rem' }}>Proposed Date</label>
-                      <input
-                        type="date"
-                        className="form-control"
-                        value={trialDate}
-                        onChange={e => setTrialDate(e.target.value)}
-                        style={{ fontSize: '0.85rem' }}
-                      />
-                    </div>
+                  <div className="modal-row-2">
+                    <Input 
+                      label="Trial Location"
+                      placeholder="e.g. PCA Stadium, Mohali"
+                      value={trialCity}
+                      onChange={e => setTrialCity(e.target.value)}
+                    />
+                    <Input 
+                      label="Proposed Date"
+                      type="date"
+                      value={trialDate}
+                      onChange={e => setTrialDate(e.target.value)}
+                    />
                   </div>
                 )}
 
-                <div>
-                  <label style={{ fontSize: '0.75rem', color: '#aaa', textTransform: 'uppercase', fontWeight: 700, display: 'block', marginBottom: '0.25rem' }}>Scout Message</label>
+                <div className="modal-field">
+                  <label className="form-label">Scout Message</label>
                   <textarea
-                    className="form-control"
+                    className="form-textarea"
                     rows={3}
-                    placeholder={`Write your message (e.g. 'Hello, we were impressed by your match performance in this clip and would like to invite you for an official academy trial.')`}
+                    placeholder={`Write your inquiry (e.g. 'Hello, we were impressed by your match performance in this clip and would like to invite you for an official academy trial.')`}
                     value={messageText}
                     onChange={e => setMessageText(e.target.value)}
                     required
-                    style={{ fontSize: '0.85rem' }}
                   />
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem' }}>
-                  <button 
+                <div className="modal-actions">
+                  <Button 
                     type="button" 
-                    className="os-btn-secondary" 
+                    variant="outline" 
+                    size="sm"
                     onClick={() => setShowConnectModal(false)}
-                    style={{ padding: '0.55rem 1.15rem', fontSize: '0.85rem', cursor: 'pointer' }}
                   >
                     Cancel
-                  </button>
-                  <button 
+                  </Button>
+                  <Button 
                     type="submit" 
-                    className="os-btn-primary"
+                    variant="primary" 
+                    size="sm"
                     disabled={sending}
-                    style={{ padding: '0.55rem 1.4rem', fontSize: '0.85rem', cursor: 'pointer', background: 'var(--gr-green)', color: '#000', fontWeight: 700 }}
                   >
                     {sending ? 'Sending...' : 'Send Invitation'}
-                  </button>
+                  </Button>
                 </div>
               </form>
             )}

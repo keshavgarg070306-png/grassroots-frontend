@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { 
-  ArrowLeft, MapPin, Activity, Trophy, 
-  Video, Save, Info, Globe, Shield, AlertCircle, RefreshCw, Star, Download
+  ArrowLeft, MapPin, Trophy, Video, Bookmark, 
+  Info, ShieldCheck, AlertCircle, RefreshCw, Download, MessageSquare, User
 } from 'lucide-react';
 import ScoutLayout from '../components/ScoutLayout';
 import VideoPlayer from '../components/VideoPlayer';
-import { athleteService, scoutService } from '../services/api';
-import './ScoutDashboard.css';
+import { athleteService, scoutService, connectionService } from '../services/api';
+import { Button, Badge, Card } from '../components/ui';
 
 export default function AthleteDetail() {
   const { id } = useParams();
@@ -25,15 +24,13 @@ export default function AthleteDetail() {
       setLoading(true);
       setError(null);
       
-      // 1. Fetch public profile
       const { data } = await athleteService.getPublicProfile(id);
       setAthlete(data);
 
-      // 2. Fetch shortlist to see if already added
       const { data: shortlist } = await scoutService.getShortlist();
       setIsShortlisted(shortlist.some(item => item.athleteId === parseInt(id, 10)));
     } catch (err) {
-      setError("Failed to retrieve public target dossier. Connection lost.");
+      setError("Unable to load athlete profile. Please try again.");
       console.error(err);
     } finally {
       setLoading(false);
@@ -47,7 +44,7 @@ export default function AthleteDetail() {
   const handleToggleShortlist = async () => {
     setShortlisting(true);
     const originalState = isShortlisted;
-    setIsShortlisted(!originalState); // Optimistic Update
+    setIsShortlisted(!originalState);
 
     try {
       if (originalState) {
@@ -56,9 +53,8 @@ export default function AthleteDetail() {
         await scoutService.shortlist(id);
       }
     } catch (err) {
-      setIsShortlisted(originalState); // Rollback
-      console.error("Shortlist toggle failed, rolling back:", err);
-      alert("Shortlist synclink failed. Reverting watchlist status.");
+      setIsShortlisted(originalState);
+      alert("Failed to update watchlist.");
     } finally {
       setShortlisting(false);
     }
@@ -72,123 +68,250 @@ export default function AthleteDetail() {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `${athlete.name.replace(/\s+/g, '_')}_profile.pdf`);
+      link.setAttribute('download', `${(athlete?.name || 'Athlete').replace(/\s+/g, '_')}_profile.pdf`);
       document.body.appendChild(link);
       link.click();
       link.remove();
     } catch (err) {
-      console.error("PDF generation failed:", err);
-      alert("Failed to compile tactical PDF dossier.");
+      alert("Failed to export athlete PDF.");
     } finally {
       setExporting(false);
     }
   };
 
+  const displayLocation = athlete ? [athlete.city, athlete.state].filter(Boolean).join(', ') : '';
+
   return (
     <ScoutLayout>
-      <div className="sc-athlete-detail" style={{ padding: '3rem', maxWidth: '1200px', margin: '0 auto' }}>
-        <button className="sc-btn-outline" onClick={() => navigate(-1)} style={{ marginBottom: '2.5rem', border: 'none', background: '#111', padding: '0.6rem 1rem' }}>
-          <ArrowLeft size={16} /> BACK TO SEARCH
-        </button>
+      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '1.5rem 1rem 3rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+        
+        {/* Back Link */}
+        <div>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={() => navigate(-1)}
+          >
+            <ArrowLeft size={14} />
+            <span>Back to Discovery</span>
+          </Button>
+        </div>
 
         {loading ? (
-          <div className="os-loader-wrap">
-            <div className="os-loader" style={{ borderTopColor: 'var(--sc-blue)' }} />
-            <span>DECRYPTING DOSSIER...</span>
+          <div style={{ textAlign: 'center', padding: '6rem 1rem', color: 'var(--color-ink-muted)' }}>
+            <RefreshCw size={32} className="spin" style={{ margin: '0 auto 1rem', color: 'var(--color-accent)' }} />
+            <p>Loading athlete portfolio...</p>
           </div>
         ) : error ? (
-          <div className="sc-panel" style={{ padding: '4rem', textAlign: 'center', borderColor: '#ff3e3e' }}>
-            <AlertCircle size={48} color="#ff3e3e" style={{ margin: '0 auto 1rem auto' }} />
-            <h3>TARGET RETRIEVAL EXCEPTION</h3>
-            <p style={{ color: '#666', fontSize: '0.85rem', margin: '0.5rem 0 1.5rem 0' }}>{error}</p>
-            <button className="sc-btn-primary" style={{ margin: '0 auto', background: '#ff3e3e' }} onClick={fetchAthleteAndShortlistStatus}>
-              <RefreshCw size={16} /> RECONNECT DOSSIER
-            </button>
+          <div style={{
+            background: 'var(--color-paper-2)',
+            border: '1px solid rgba(239, 68, 68, 0.4)',
+            borderRadius: 'var(--radius-base, 4px)',
+            padding: '3rem',
+            textAlign: 'center'
+          }}>
+            <AlertCircle size={40} color="#ef4444" style={{ margin: '0 auto 1rem' }} />
+            <h3 style={{ margin: '0 0 0.5rem', color: 'var(--color-ink)' }}>Profile Not Found</h3>
+            <p style={{ color: 'var(--color-ink-muted)', margin: '0 0 1.5rem' }}>{error}</p>
+            <Button variant="primary" size="sm" onClick={fetchAthleteAndShortlistStatus}>
+              Retry
+            </Button>
           </div>
         ) : athlete ? (
-          <div className="detail-layout" style={{ display: 'grid', gridTemplateColumns: '1fr 350px', gap: '3rem' }}>
-            <div className="detail-main">
-              <motion.div 
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                className="sc-card"
-                style={{ padding: '3rem', marginBottom: '2rem' }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '2.5rem' }}>
-                   <div>
-                      <span className="sc-tag tag-blue" style={{ marginBottom: '1rem', display: 'inline-block' }}>{athlete.sport} Intel</span>
-                      <h1 style={{ fontSize: '3rem', fontWeight: 800, color: '#fff' }}>{athlete.name}</h1>
-                      <div style={{ display: 'flex', gap: '2rem', marginTop: '1rem', color: '#888' }}>
-                         <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><MapPin size={16} /> {athlete.city}, {athlete.state}</span>
-                         <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Activity size={16} /> {athlete.ageGroup?.replace('_', ' ')}</span>
-                      </div>
-                   </div>
-                   <div className="athlete-avatar" style={{ width: '80px', height: '80px', fontSize: '2rem' }}>{athlete.name.charAt(0)}</div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: '1.5rem', alignItems: 'flex-start' }}>
+            
+            {/* Left Main Column: Athlete Portfolio */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+              <div style={{
+                background: 'var(--color-paper-2)',
+                border: '1px solid var(--color-rule)',
+                borderRadius: 'var(--radius-base, 4px)',
+                padding: '2rem',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '1.5rem'
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1.5rem', flexWrap: 'wrap' }}>
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                      <Badge variant="accent">{athlete.sport || 'Cricket'}</Badge>
+                      {athlete.ageGroup && <Badge variant="secondary">{athlete.ageGroup}</Badge>}
+                      {athlete.position && <Badge variant="outline">{athlete.position}</Badge>}
+                    </div>
+
+                    <h1 style={{
+                      fontFamily: 'var(--font-heading, "Saira Condensed", sans-serif)',
+                      fontSize: '2.5rem',
+                      fontWeight: 800,
+                      textTransform: 'uppercase',
+                      color: 'var(--color-ink)',
+                      margin: '0 0 0.5rem 0',
+                      lineHeight: 1
+                    }}>
+                      {athlete.name}
+                    </h1>
+
+                    <div style={{ display: 'flex', gap: '1.5rem', color: 'var(--color-ink-muted)', fontSize: '0.85rem' }}>
+                      {displayLocation && (
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                          <MapPin size={14} color="var(--color-accent)" />
+                          <span>{displayLocation}</span>
+                        </span>
+                      )}
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                        <ShieldCheck size={14} color="var(--color-accent)" />
+                        <span>Verified Competitor</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div style={{
+                    width: '72px',
+                    height: '72px',
+                    borderRadius: 'var(--radius-base, 4px)',
+                    background: 'var(--color-paper-3)',
+                    border: '1px solid var(--color-rule)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontFamily: 'var(--font-heading, "Saira Condensed", sans-serif)',
+                    fontSize: '2rem',
+                    fontWeight: 800,
+                    color: 'var(--color-accent)',
+                    overflow: 'hidden'
+                  }}>
+                    {athlete.photoUrl ? (
+                      <img src={athlete.photoUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    ) : (
+                      <span>{athlete.name ? athlete.name.charAt(0).toUpperCase() : 'A'}</span>
+                    )}
+                  </div>
                 </div>
 
-                <div style={{ borderTop: '1px solid #1a1a2e', paddingTop: '2.5rem' }}>
-                   <h3 className="card-title" style={{ fontSize: '0.75rem', color: 'var(--sc-blue)', marginBottom: '1rem' }}><Info size={14} /> TACTICAL NARRATIVE</h3>
-                   <p style={{ fontSize: '1.1rem', lineHeight: '1.8', color: '#ccc', fontStyle: 'italic' }}>
-                      {athlete.bio || 'No performance narrative provided for this target.'}
-                   </p>
-                </div>
-              </motion.div>
+                {athlete.bio && (
+                  <div style={{ borderTop: '1px solid var(--color-rule)', paddingTop: '1.25rem' }}>
+                    <h3 style={{
+                      fontFamily: 'var(--font-heading, "Saira Condensed", sans-serif)',
+                      fontSize: '1rem',
+                      fontWeight: 800,
+                      textTransform: 'uppercase',
+                      color: 'var(--color-accent)',
+                      margin: '0 0 0.5rem 0'
+                    }}>
+                      Athlete Bio & Playing Style
+                    </h3>
+                    <p style={{ margin: 0, fontSize: '0.92rem', lineHeight: 1.6, color: 'var(--color-ink-muted)' }}>
+                      {athlete.bio}
+                    </p>
+                  </div>
+                )}
+              </div>
 
+              {/* Performance Video */}
               {athlete.videoUrl && (
-                <div className="sc-card" style={{ padding: '1rem' }}>
-                   <h3 className="card-title" style={{ fontSize: '0.75rem', color: 'var(--sc-blue)', marginBottom: '1.5rem', padding: '1rem 1rem 0' }}><Video size={16} /> PERFORMANCE REEL</h3>
-                   <VideoPlayer url={athlete.videoUrl} athleteName={athlete.name} />
+                <div style={{
+                  background: 'var(--color-paper-2)',
+                  border: '1px solid var(--color-rule)',
+                  borderRadius: 'var(--radius-base, 4px)',
+                  padding: '1.25rem'
+                }}>
+                  <h3 style={{
+                    fontFamily: 'var(--font-heading, "Saira Condensed", sans-serif)',
+                    fontSize: '1.15rem',
+                    fontWeight: 800,
+                    textTransform: 'uppercase',
+                    color: 'var(--color-ink)',
+                    margin: '0 0 1rem 0',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.5rem'
+                  }}>
+                    <Video size={18} color="var(--color-accent)" />
+                    <span>Performance Highlight Reel</span>
+                  </h3>
+                  <VideoPlayer video={{ url: athlete.videoUrl, title: `${athlete.name} Performance Reel` }} />
                 </div>
               )}
             </div>
 
-            <aside className="detail-sidebar">
-               <div className="sc-card" style={{ background: 'var(--sc-blue-dim)', borderColor: 'var(--sc-blue)' }}>
-                  <h3 style={{ fontSize: '0.9rem', marginBottom: '1.5rem' }}>TARGET ACQUISITION</h3>
-                  <p style={{ fontSize: '0.8rem', color: '#888', marginBottom: '2rem' }}>Add this athlete to your shortlist to track their performance progress.</p>
-                  
-                  <button 
-                    className="sc-btn-primary" 
+            {/* Right Sidebar: Scouting Actions */}
+            <aside style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+              <div style={{
+                background: 'var(--color-paper-2)',
+                border: '1px solid var(--color-rule)',
+                borderRadius: 'var(--radius-base, 4px)',
+                padding: '1.5rem',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '1rem'
+              }}>
+                <h3 style={{
+                  fontFamily: 'var(--font-heading, "Saira Condensed", sans-serif)',
+                  fontSize: '1.15rem',
+                  fontWeight: 800,
+                  textTransform: 'uppercase',
+                  color: 'var(--color-ink)',
+                  margin: 0
+                }}>
+                  Scouting Actions
+                </h3>
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--color-ink-muted)', lineHeight: 1.4 }}>
+                  Add this athlete to your watchlist to monitor development or export their profile.
+                </p>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                  <Button 
+                    variant={isShortlisted ? "primary" : "outline"}
+                    size="md"
                     onClick={handleToggleShortlist} 
-                    disabled={shortlisting} 
-                    style={{ 
-                      width: '100%', 
-                      justifyContent: 'center', 
-                      marginBottom: '1rem',
-                      background: isShortlisted ? 'transparent' : 'var(--sc-blue)',
-                      border: isShortlisted ? '1px solid var(--sc-blue)' : 'none',
-                      color: isShortlisted ? 'var(--sc-blue)' : '#fff'
-                    }}
+                    disabled={shortlisting}
+                    style={{ width: '100%' }}
                   >
-                    {shortlisting ? 'ACQUIRING...' : isShortlisted ? <><Star size={18} fill="currentColor" /> SHORTLISTED</> : <><Save size={18} /> ADD TO SHORTLIST</>}
-                  </button>
+                    <Bookmark size={16} fill={isShortlisted ? "currentColor" : "none"} />
+                    <span>{isShortlisted ? 'Saved in Watchlist' : 'Add to Watchlist'}</span>
+                  </Button>
 
-                  <button className="sc-btn-outline" onClick={handleExport} disabled={exporting} style={{ width: '100%', justifyContent: 'center' }}>
-                    {exporting ? 'EXPORTING...' : <><Download size={18} /> EXPORT Dossier PDF</>}
-                  </button>
-               </div>
+                  <Button 
+                    variant="outline" 
+                    size="md"
+                    onClick={handleExport} 
+                    disabled={exporting}
+                    style={{ width: '100%' }}
+                  >
+                    <Download size={16} />
+                    <span>{exporting ? 'Generating...' : 'Export Portfolio PDF'}</span>
+                  </Button>
+                </div>
+              </div>
 
-               <div className="sc-card" style={{ marginTop: '2rem' }}>
-                  <h3 style={{ fontSize: '0.75rem', color: '#444', marginBottom: '1.5rem' }}>SYSTEM DATA</h3>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                     <div className="meta-row" style={{ justifyContent: 'space-between' }}>
-                        <span>Target ID</span>
-                        <strong style={{ color: '#fff' }}>GR-{athlete.id}</strong>
-                     </div>
-                     <div className="meta-row" style={{ justifyContent: 'space-between' }}>
-                        <span>Status</span>
-                        <strong style={{ color: '#00ff41' }}>VERIFIED</strong>
-                     </div>
-                  </div>
-               </div>
+              {/* Profile Details Card */}
+              <div style={{
+                background: 'var(--color-paper-2)',
+                border: '1px solid var(--color-rule)',
+                borderRadius: 'var(--radius-base, 4px)',
+                padding: '1.25rem',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.75rem'
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
+                  <span style={{ color: 'var(--color-ink-muted)' }}>Sport</span>
+                  <span style={{ color: 'var(--color-ink)', fontWeight: 600 }}>{athlete.sport || 'Cricket'}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
+                  <span style={{ color: 'var(--color-ink-muted)' }}>Age Category</span>
+                  <span style={{ color: 'var(--color-ink)', fontWeight: 600 }}>{athlete.ageGroup || 'U19'}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
+                  <span style={{ color: 'var(--color-ink-muted)' }}>Athlete ID</span>
+                  <span style={{ color: 'var(--color-ink)', fontFamily: 'var(--font-mono)' }}>GR-{athlete.id}</span>
+                </div>
+              </div>
             </aside>
+
           </div>
-        ) : (
-          <div className="sc-panel" style={{ padding: '5rem', textAlign: 'center' }}>
-             <Shield size={48} color="#ff3e3e" style={{ marginBottom: '1rem' }} />
-             <h3>TARGET NOT FOUND</h3>
-          </div>
-        )}
+        ) : null}
+
       </div>
     </ScoutLayout>
   );

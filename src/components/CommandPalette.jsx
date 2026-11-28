@@ -58,7 +58,7 @@ export default function CommandPalette({ isOpen, onClose }) {
           </div>
 
           <div className="palette-results">
-            <div className="results-label">SUGGESTED COMMANDS</div>
+            <div className="results-label">Quick Actions</div>
             {filteredCommands.length > 0 ? (
               filteredCommands.map((cmd, idx) => (
                 <div 
@@ -74,7 +74,7 @@ export default function CommandPalette({ isOpen, onClose }) {
                 </div>
               ))
             ) : (
-              <div className="palette-empty">NO MATCHING COMMANDS_FOUND</div>
+              <div className="palette-empty">No matching navigation options found</div>
             )}
           </div>
 

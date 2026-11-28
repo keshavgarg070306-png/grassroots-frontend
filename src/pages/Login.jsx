@@ -52,10 +52,10 @@ export default function Login() {
         <div className="auth-logo-block">
           <div className="auth-badge">
             <Activity size={12} />
-            <span>Tactical Intelligence Network</span>
+            <span>Sports Social Network</span>
           </div>
-          <h1 className="auth-logo-title">GR RADAR</h1>
-          <p className="auth-logo-subtitle">Precision Scouting & Performance Analytics</p>
+          <h1 className="auth-logo-title">GRASSROOTS RADAR</h1>
+          <p className="auth-logo-subtitle">Athlete Showcase & Talent Discovery</p>
         </div>
 
         {error && (

@@ -1,30 +1,21 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
 import { 
-  Users, Search, BarChart3, Settings, 
-  LogOut, Radar, Bell, SearchCode, Shield, Award, Sparkles, Flame, MessageSquare
+  Flame, Radar, Users, MessageSquare, BarChart3, Settings, 
+  LogOut, Bell, Shield, Award 
 } from 'lucide-react';
 import './ScoutLayout.css';
-
-import SystemPulse from './SystemPulse';
 import ThemeToggle from './ThemeToggle';
 
 export default function ScoutLayout({ children }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [cursorPos, setCursorPos] = useState({ x: 0, y: 0 });
 
-  const { notifications, unreadCount, wsStatus, markAsRead } = useNotifications();
-
-  useEffect(() => {
-    const handleMouseMove = (e) => setCursorPos({ x: e.clientX, y: e.clientY });
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
+  const { notifications, unreadCount, markAsRead } = useNotifications();
+  const [notifOpen, setNotifOpen] = useState(false);
 
   if (!user || user.role?.toUpperCase() !== 'SCOUT') {
     return null;
@@ -32,7 +23,7 @@ export default function ScoutLayout({ children }) {
 
   const menuItems = [
     { name: 'Talent Feed', path: '/scout/feed', icon: <Flame size={18} /> },
-    { name: 'Prospect Map', path: '/scout/dashboard', icon: <Radar size={18} /> },
+    { name: 'Discover', path: '/scout/dashboard', icon: <Radar size={18} /> },
     { name: 'Prospects', path: '/scout/prospects', icon: <Users size={18} /> },
     { name: 'Messages', path: '/scout/messages', icon: <MessageSquare size={18} /> },
     { name: 'Radar Stats', path: '/scout/stats', icon: <BarChart3 size={18} /> },
@@ -41,117 +32,108 @@ export default function ScoutLayout({ children }) {
 
   return (
     <div className="scout-platform-shell theme-scout">
-      
-      <div 
-        className="glow-cursor" 
-        style={{ left: cursorPos.x, top: cursorPos.y }} 
-      />
-
       {/* Top Navigation Bar */}
       <header className="scout-navbar">
-        <div className="navbar-brand" onClick={() => navigate('/scout/dashboard')} style={{ cursor: 'pointer' }}>
-          <div className="brand-logo"><SearchCode size={24} color="var(--gr-green)" /></div>
+        <div className="navbar-brand" onClick={() => navigate('/scout/feed')} style={{ cursor: 'pointer' }}>
+          <div className="brand-badge">GR</div>
           <div className="brand-text">
-            <h1>GR RADAR</h1>
-            <span>INTEL v4.0</span>
+            <h1>Grassroots Radar</h1>
+            <span>Scout Platform</span>
           </div>
         </div>
 
-        <nav className="navbar-links">
-          {menuItems.map((item) => (
-            <Link 
-              key={item.path} 
-              to={item.path} 
-              className={`nav-link ${location.pathname === item.path ? 'active' : ''}`}
-            >
-              {item.icon}
-              <span>{item.name}</span>
-              {location.pathname === item.path && <motion.div layoutId="scoutNavIndicator" className="nav-active-pill" />}
-            </Link>
-          ))}
+        <nav className="navbar-links" aria-label="Scout Navigation">
+          {menuItems.map((item) => {
+            const isActive = location.pathname === item.path;
+            return (
+              <Link 
+                key={item.path} 
+                to={item.path} 
+                className={`nav-link ${isActive ? 'active' : ''}`}
+              >
+                <span className="nav-icon">{item.icon}</span>
+                <span>{item.name}</span>
+                {isActive && <div className="active-underline" />}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="navbar-actions">
-          {/* Theme Toggle */}
           <ThemeToggle />
 
-          {/* WebSocket Status Indicator */}
-          <div style={{ 
-            display: 'flex', 
-            alignItems: 'center', 
-            gap: '0.4rem', 
-            fontSize: '0.65rem', 
-            color: 'var(--gr-text3)', 
-            marginRight: '0.5rem', 
-            fontFamily: 'monospace',
-            background: 'var(--gr-input-bg)',
-            border: '1px solid var(--gr-border)',
-            padding: '0.35rem 0.65rem',
-            borderRadius: '8px'
-          }}>
-            <div style={{
-              width: '6px',
-              height: '6px',
-              borderRadius: '50%',
-              background: wsStatus === 'CONNECTED' ? '#00c853' : wsStatus === 'CONNECTING' ? '#fcd34d' : '#ff3e3e',
-              boxShadow: wsStatus === 'CONNECTED' 
-                ? '0 0 8px #00c853' 
-                : wsStatus === 'CONNECTING' 
-                  ? '0 0 8px #fcd34d' 
-                  : '0 0 8px #ff3e3e'
-            }} />
-            <span>{wsStatus}</span>
-          </div>
-
-          {/* Notification System */}
-          <div className="notification-wrapper">
-            <button className="topbar-btn pulsing-notif">
+          {/* Notification Bell */}
+          <div className="notif-wrapper">
+            <button 
+              className="navbar-icon-btn" 
+              onClick={() => setNotifOpen(!notifOpen)}
+              aria-label="View notifications"
+            >
               <Bell size={18} />
-              {unreadCount > 0 && <span className="notif-badge">{unreadCount}</span>}
+              {unreadCount > 0 && <span className="notif-count-pill">{unreadCount}</span>}
             </button>
-            <div className="notif-dropdown">
-              <div className="notif-header">RECRUITMENT TELEMETRY</div>
-              <div className="notif-list">
-                {notifications.length > 0 ? (
-                  notifications.map(n => (
-                    <div key={n.id} className={`notif-item ${n.isRead ? 'read' : ''}`} onClick={() => markAsRead(n.id)}>
-                      <div className="notif-icon">
-                        {n.type === 'SHORTLIST' ? <Shield size={14} /> : <Award size={14} />}
+
+            {notifOpen && (
+              <div className="notif-menu-panel">
+                <div className="notif-panel-header">
+                  <h4>Notifications</h4>
+                  <span className="unread-count-text">{unreadCount} unread</span>
+                </div>
+                <div className="notif-items-list">
+                  {notifications.length === 0 ? (
+                    <p className="notif-empty">No new notifications</p>
+                  ) : (
+                    notifications.slice(0, 6).map((n) => (
+                      <div 
+                        key={n.id} 
+                        className={`notif-entry ${n.isRead ? 'read' : 'unread'}`}
+                        onClick={() => {
+                          markAsRead(n.id);
+                          if (n.link) navigate(n.link);
+                        }}
+                      >
+                        <p className="notif-title">{n.title}</p>
+                        <p className="notif-message">{n.message}</p>
+                        <span className="notif-time">{new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                       </div>
-                      <div className="notif-text">
-                        <p>{n.message}</p>
-                        <span>{new Date(n.createdAt).toLocaleTimeString()}</span>
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <div className="notif-empty">NO RECENT ALERTS</div>
-                )}
+                    ))
+                  )}
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
-          <div className="scout-profile" onClick={() => navigate('/scout/settings')} style={{ cursor: 'pointer' }}>
-            <div className="profile-text">
-              <span className="profile-name">{user.name}</span>
-              <span className="profile-org">ACADEMY SCOUT</span>
-            </div>
-            <div className="profile-avatar">
-              {user.name.charAt(0)}
-            </div>
+          {/* User & Sign Out */}
+          <div className="scout-user-badge">
+            <span className="scout-user-name">{user.name}</span>
+            <button className="logout-btn" onClick={logout} title="Sign Out">
+              <LogOut size={16} />
+            </button>
           </div>
-
-          <button className="scout-logout" onClick={logout} title="Sign Out">
-            <LogOut size={18} />
-          </button>
         </div>
       </header>
 
-      {/* Content Area */}
-      <main className="scout-content">
+      {/* Main Content Area */}
+      <main className="scout-content-container">
         {children}
       </main>
-      <SystemPulse />
+
+      {/* Mobile Bottom Navigation (Screens <= 768px) */}
+      <nav className="mobile-scout-bottom-nav" aria-label="Mobile Navigation">
+        {menuItems.map((item) => {
+          const isActive = location.pathname === item.path;
+          return (
+            <Link 
+              key={item.path} 
+              to={item.path} 
+              className={`mobile-scout-nav-item ${isActive ? 'active' : ''}`}
+            >
+              <span className="mobile-nav-icon">{item.icon}</span>
+              <span className="mobile-nav-label">{item.name}</span>
+            </Link>
+          );
+        })}
+      </nav>
     </div>
   );
 }

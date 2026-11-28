@@ -1,18 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  Users, Trash2, ChevronRight, Eye, Shield, AlertCircle, 
-  RefreshCw, Download, Sparkles, MessageSquare, CheckCircle2, Clock, XCircle 
+  Users, Trash2, Eye, Shield, AlertCircle, 
+  RefreshCw, Download, MessageSquare, CheckCircle2, Clock, XCircle 
 } from 'lucide-react';
 import ScoutLayout from '../components/ScoutLayout';
 import { scoutService, connectionService } from '../services/api';
-import { Button, Card, Badge, Skeleton } from '../components/ui';
-import { staggerContainer, staggerItem } from '../motion/variants';
+import { Button, Card, Badge } from '../components/ui';
 
 export default function Prospects() {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('connections'); // 'connections', 'watchlist'
+  const [activeTab, setActiveTab] = useState('connections'); // 'connections' | 'watchlist'
   const [shortlist, setShortlist] = useState([]);
   const [connections, setConnections] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -35,7 +33,7 @@ export default function Prospects() {
         setConnections(connRes.value.data || []);
       }
     } catch (err) {
-      setError("Failed to retrieve intelligence dossier. Handshake connection degraded.");
+      setError("Failed to retrieve talent pipeline. Please retry.");
     } finally {
       setLoading(false);
     }
@@ -50,7 +48,7 @@ export default function Prospects() {
       await scoutService.removeShortlist(athleteId);
       setShortlist(prev => prev.filter(item => item.athleteId !== athleteId));
     } catch (err) {
-      alert('Failed to release target from watchlist.');
+      alert('Failed to remove athlete from watchlist.');
     }
   };
 
@@ -62,7 +60,7 @@ export default function Prospects() {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `scout_shortlist_dossier_${Date.now()}.pdf`);
+      link.setAttribute('download', `scout_watchlist_${Date.now()}.pdf`);
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -75,65 +73,88 @@ export default function Prospects() {
 
   return (
     <ScoutLayout>
-      <div className="p-6 md:p-10 max-w-7xl mx-auto space-y-8">
+      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '1.5rem 1rem 3rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+        
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-6">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', borderBottom: '1px solid var(--color-rule)', paddingBottom: '1.25rem' }}>
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="w-2 h-2 rounded-full bg-[#00ff88] animate-pulse" />
-              <span className="text-[11px] font-mono text-[#00ff88] uppercase tracking-widest">
-                TALENT PIPELINE // {connections.length} CONNECTIONS • {shortlist.length} WATCHLISTED
-              </span>
-            </div>
-            <h1 className="font-display font-bold text-3xl md:text-4xl text-white tracking-wide uppercase m-0">
-              PROSPECTS & CONNECTIONS
+            <h1 style={{
+              fontFamily: 'var(--font-heading, "Saira Condensed", sans-serif)',
+              fontSize: '2.25rem',
+              fontWeight: 800,
+              textTransform: 'uppercase',
+              letterSpacing: '0.03em',
+              color: 'var(--color-ink, #f0f2f5)',
+              margin: '0 0 0.25rem 0',
+              lineHeight: 1
+            }}>
+              Watchlist & Connections
             </h1>
+            <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--color-ink-muted, #8b92a5)' }}>
+              Manage connection requests sent to prospects and track saved athlete profiles.
+            </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             {activeTab === 'watchlist' && shortlist.length > 0 && (
               <Button
                 variant="outline"
-                size="md"
+                size="sm"
                 onClick={handleExportPdf}
-                loading={exporting}
-                icon={Download}
-                className="border-[#00ff88]/40 text-[#00ff88]"
+                disabled={exporting}
               >
-                Export PDF
+                <Download size={15} />
+                <span>{exporting ? 'Generating...' : 'Export Watchlist PDF'}</span>
               </Button>
             )}
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => navigate('/scout/dashboard')}
+            >
+              <span>Explore Talent Map</span>
+            </Button>
           </div>
         </div>
 
         {/* Tab Pills */}
-        <div className="flex items-center gap-3">
+        <div style={{ display: 'flex', gap: '0.5rem', borderBottom: '1px solid var(--color-rule)', paddingBottom: '0.5rem' }}>
           <button
+            type="button"
             onClick={() => setActiveTab('connections')}
             style={{
-              padding: '0.5rem 1.25rem',
-              borderRadius: '20px',
-              border: activeTab === 'connections' ? '1px solid #00ff88' : '1px solid rgba(255,255,255,0.1)',
-              background: activeTab === 'connections' ? 'rgba(0,255,136,0.12)' : 'transparent',
-              color: activeTab === 'connections' ? '#00ff88' : '#aaa',
-              cursor: 'pointer',
-              fontWeight: 600,
-              fontSize: '0.85rem'
+              padding: '0.6rem 1.25rem',
+              borderRadius: 'var(--radius-base, 4px)',
+              border: '1px solid',
+              borderColor: activeTab === 'connections' ? 'var(--color-accent)' : 'transparent',
+              background: activeTab === 'connections' ? 'var(--color-accent)' : 'transparent',
+              color: activeTab === 'connections' ? 'var(--color-ink-inverted)' : 'var(--color-ink-muted)',
+              fontFamily: 'var(--font-heading, "Saira Condensed", sans-serif)',
+              fontWeight: 700,
+              fontSize: '1rem',
+              letterSpacing: '0.03em',
+              textTransform: 'uppercase',
+              cursor: 'pointer'
             }}
           >
             Connection Requests ({connections.length})
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('watchlist')}
             style={{
-              padding: '0.5rem 1.25rem',
-              borderRadius: '20px',
-              border: activeTab === 'watchlist' ? '1px solid #00ff88' : '1px solid rgba(255,255,255,0.1)',
-              background: activeTab === 'watchlist' ? 'rgba(0,255,136,0.12)' : 'transparent',
-              color: activeTab === 'watchlist' ? '#00ff88' : '#aaa',
-              cursor: 'pointer',
-              fontWeight: 600,
-              fontSize: '0.85rem'
+              padding: '0.6rem 1.25rem',
+              borderRadius: 'var(--radius-base, 4px)',
+              border: '1px solid',
+              borderColor: activeTab === 'watchlist' ? 'var(--color-accent)' : 'transparent',
+              background: activeTab === 'watchlist' ? 'var(--color-accent)' : 'transparent',
+              color: activeTab === 'watchlist' ? 'var(--color-ink-inverted)' : 'var(--color-ink-muted)',
+              fontFamily: 'var(--font-heading, "Saira Condensed", sans-serif)',
+              fontWeight: 700,
+              fontSize: '1rem',
+              letterSpacing: '0.03em',
+              textTransform: 'uppercase',
+              cursor: 'pointer'
             }}
           >
             Saved Watchlist ({shortlist.length})
@@ -142,148 +163,243 @@ export default function Prospects() {
 
         {/* Content */}
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <Skeleton type="card" count={3} />
+          <div style={{ textAlign: 'center', padding: '5rem 1rem', color: 'var(--color-ink-muted)' }}>
+            <RefreshCw size={32} className="spin" style={{ margin: '0 auto 1rem', color: 'var(--color-accent)' }} />
+            <p>Loading prospects...</p>
           </div>
         ) : error ? (
-          <Card variant="solid" className="text-center p-12 border-red-500/30">
-            <AlertCircle size={44} className="text-red-400 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-white mb-2">TELEMETRY SYNC EXCEPTION</h3>
-            <p className="text-gray-400 text-sm max-w-md mx-auto mb-6">{error}</p>
-            <Button variant="danger" size="md" onClick={fetchData} icon={RefreshCw}>
+          <div style={{
+            background: 'var(--color-paper-2)',
+            border: '1px solid rgba(239, 68, 68, 0.4)',
+            borderRadius: 'var(--radius-base, 4px)',
+            padding: '2.5rem',
+            textAlign: 'center'
+          }}>
+            <AlertCircle size={40} color="#ef4444" style={{ margin: '0 auto 1rem' }} />
+            <h3 style={{ margin: '0 0 0.5rem', color: 'var(--color-ink)' }}>Unable to Load Pipeline</h3>
+            <p style={{ color: 'var(--color-ink-muted)', margin: '0 0 1.5rem' }}>{error}</p>
+            <Button variant="primary" size="sm" onClick={fetchData}>
               Retry
             </Button>
-          </Card>
+          </div>
         ) : activeTab === 'connections' ? (
           connections.length === 0 ? (
-            <Card variant="solid" className="text-center p-16 border-dashed border-white/10">
-              <Users size={48} className="text-white/20 mx-auto mb-4" />
-              <h3 className="text-lg font-bold text-white mb-1">NO CONNECTION REQUESTS SENT</h3>
-              <p className="text-gray-400 text-sm max-w-md mx-auto mb-6">
-                Explore emerging talent on the Prospect Map and send connection requests to begin direct messaging with athletes.
+            <div style={{
+              background: 'var(--color-paper-2)',
+              border: '1px solid var(--color-rule)',
+              borderRadius: 'var(--radius-base, 4px)',
+              padding: '4rem 1.5rem',
+              textAlign: 'center',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '0.75rem'
+            }}>
+              <Users size={48} style={{ opacity: 0.35, color: 'var(--color-accent)' }} />
+              <h3 style={{ margin: 0, color: 'var(--color-ink)' }}>No Connection Requests Sent</h3>
+              <p style={{ margin: '0 0 1rem', color: 'var(--color-ink-muted)', maxWidth: '440px', fontSize: '0.9rem' }}>
+                Explore emerging talent on the Discovery Map and send connection requests to start direct messaging with athletes.
               </p>
-              <Button variant="primary" size="md" onClick={() => navigate('/scout/dashboard')}>
+              <Button variant="primary" size="sm" onClick={() => navigate('/scout/dashboard')}>
                 Discover Athletes
               </Button>
-            </Card>
+            </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.25rem' }}>
               {connections.map((c) => (
-                <Card key={c.id} variant="solid" className="flex flex-col justify-between p-6">
+                <div key={c.id} style={{
+                  background: 'var(--color-paper-2)',
+                  border: '1px solid var(--color-rule)',
+                  borderRadius: 'var(--radius-base, 4px)',
+                  padding: '1.25rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  gap: '1rem'
+                }}>
                   <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="flex items-center gap-2">
-                        {c.status === 'ACCEPTED' ? (
-                          <span className="flex items-center gap-1 text-xs font-semibold text-[#00ff88] bg-[#00ff88]/10 px-2.5 py-1 rounded-full border border-[#00ff88]/30">
-                            <CheckCircle2 size={13} /> ACCEPTED
-                          </span>
-                        ) : c.status === 'PENDING' ? (
-                          <span className="flex items-center gap-1 text-xs font-semibold text-yellow-400 bg-yellow-400/10 px-2.5 py-1 rounded-full border border-yellow-400/30">
-                            <Clock size={13} /> PENDING
-                          </span>
-                        ) : (
-                          <span className="flex items-center gap-1 text-xs font-semibold text-red-400 bg-red-400/10 px-2.5 py-1 rounded-full border border-red-400/30">
-                            <XCircle size={13} /> DECLINED
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-[11px] font-mono text-gray-500">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+                      {c.status === 'ACCEPTED' ? (
+                        <span style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '0.35rem',
+                          background: 'rgba(34, 197, 94, 0.12)',
+                          color: '#22c55e',
+                          border: '1px solid rgba(34, 197, 94, 0.3)',
+                          padding: '0.2rem 0.6rem',
+                          borderRadius: 'var(--radius-base, 4px)',
+                          fontSize: '0.75rem',
+                          fontWeight: 700
+                        }}>
+                          <CheckCircle2 size={13} /> ACCEPTED
+                        </span>
+                      ) : c.status === 'PENDING' ? (
+                        <span style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '0.35rem',
+                          background: 'rgba(234, 179, 8, 0.12)',
+                          color: '#eab308',
+                          border: '1px solid rgba(234, 179, 8, 0.3)',
+                          padding: '0.2rem 0.6rem',
+                          borderRadius: 'var(--radius-base, 4px)',
+                          fontSize: '0.75rem',
+                          fontWeight: 700
+                        }}>
+                          <Clock size={13} /> PENDING
+                        </span>
+                      ) : (
+                        <span style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '0.35rem',
+                          background: 'rgba(239, 68, 68, 0.12)',
+                          color: '#ef4444',
+                          border: '1px solid rgba(239, 68, 68, 0.3)',
+                          padding: '0.2rem 0.6rem',
+                          borderRadius: 'var(--radius-base, 4px)',
+                          fontSize: '0.75rem',
+                          fontWeight: 700
+                        }}>
+                          <XCircle size={13} /> DECLINED
+                        </span>
+                      )}
+
+                      <span style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', color: 'var(--color-ink-muted)' }}>
                         {new Date(c.createdAt).toLocaleDateString()}
                       </span>
                     </div>
 
-                    <h3 className="font-display font-bold text-xl text-white tracking-wide uppercase m-0">
+                    <h3 style={{
+                      fontFamily: 'var(--font-heading, "Saira Condensed", sans-serif)',
+                      fontSize: '1.4rem',
+                      fontWeight: 800,
+                      textTransform: 'uppercase',
+                      color: 'var(--color-ink)',
+                      margin: '0 0 0.2rem 0'
+                    }}>
                       {c.athleteName}
                     </h3>
-                    <p className="text-xs text-[#00ff88] mt-0.5 mb-3">
+                    <p style={{ margin: '0 0 0.75rem 0', fontSize: '0.8rem', color: 'var(--color-accent)' }}>
                       @{c.athleteUsername || 'athlete'}
                     </p>
 
                     {c.notes && (
-                      <p className="text-xs text-gray-400 italic bg-white/5 p-3 rounded-lg border border-white/5">
+                      <p style={{
+                        margin: 0,
+                        fontSize: '0.85rem',
+                        color: 'var(--color-ink-muted)',
+                        background: 'var(--color-paper-1)',
+                        padding: '0.75rem',
+                        borderRadius: 'var(--radius-base, 4px)',
+                        border: '1px solid var(--color-rule)',
+                        fontStyle: 'italic'
+                      }}>
                         "{c.notes}"
                       </p>
                     )}
                   </div>
 
-                  <div className="pt-4 border-t border-white/5 mt-4 flex items-center gap-3">
+                  <div style={{ borderTop: '1px solid var(--color-rule)', paddingTop: '0.75rem' }}>
                     {c.status === 'ACCEPTED' && c.conversationId ? (
                       <Button
                         variant="primary"
                         size="sm"
-                        className="w-full"
-                        onClick={() => navigate(`/scout/messages?conversationId=${c.conversationId}`)}
-                        icon={MessageSquare}
+                        style={{ width: '100%' }}
+                        onClick={() => navigate(`/messages?conversationId=${c.conversationId}`)}
                       >
-                        Direct Message
+                        <MessageSquare size={14} />
+                        <span>Direct Message</span>
                       </Button>
                     ) : (
-                      <span className="text-xs text-white/40 italic">
+                      <span style={{ fontSize: '0.8rem', color: 'var(--color-ink-muted)', fontStyle: 'italic' }}>
                         {c.status === 'PENDING' ? 'Awaiting athlete acceptance' : 'Connection closed'}
                       </span>
                     )}
                   </div>
-                </Card>
+                </div>
               ))}
             </div>
           )
         ) : shortlist.length > 0 ? (
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-          >
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.25rem' }}>
             {shortlist.map((item) => (
-              <motion.div key={item.shortlistId} variants={staggerItem}>
-                <Card variant="solid" className="flex flex-col justify-between h-full group hover:border-[#00ff88]/40 p-6">
-                  <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <Badge variant="accent">{item.sport || 'Athlete'}</Badge>
-                      <span className="text-[11px] font-mono text-gray-500">ID: GR-{item.athleteId}</span>
-                    </div>
-
-                    <h3 className="font-display font-bold text-2xl text-white tracking-wide uppercase group-hover:text-[#00ff88] transition-colors m-0">
-                      {item.athleteName}
-                    </h3>
-                    <p className="text-sm text-gray-400 mt-1 mb-6">
-                      {item.city || 'India'} • {item.state || 'National Grid'}
-                    </p>
+              <div key={item.shortlistId} style={{
+                background: 'var(--color-paper-2)',
+                border: '1px solid var(--color-rule)',
+                borderRadius: 'var(--radius-base, 4px)',
+                padding: '1.25rem',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                gap: '1rem'
+              }}>
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+                    <Badge variant="accent">{item.sport || 'Athlete'}</Badge>
+                    <span style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', color: 'var(--color-ink-muted)' }}>
+                      ID: #{item.athleteId}
+                    </span>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 pt-4 border-t border-white/5">
-                    <Button
-                      variant="danger"
-                      size="sm"
-                      onClick={() => handleRemove(item.athleteId)}
-                      icon={Trash2}
-                    >
-                      Release
-                    </Button>
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      onClick={() => navigate(`/scout/athlete/${item.athleteId}`)}
-                      icon={Eye}
-                    >
-                      View Dossier
-                    </Button>
-                  </div>
-                </Card>
-              </motion.div>
+                  <h3 style={{
+                    fontFamily: 'var(--font-heading, "Saira Condensed", sans-serif)',
+                    fontSize: '1.4rem',
+                    fontWeight: 800,
+                    textTransform: 'uppercase',
+                    color: 'var(--color-ink)',
+                    margin: '0 0 0.25rem 0'
+                  }}>
+                    {item.athleteName}
+                  </h3>
+                  <p style={{ margin: '0 0 0.75rem 0', fontSize: '0.85rem', color: 'var(--color-ink-muted)' }}>
+                    {[item.city, item.state].filter(Boolean).join(', ') || 'India'}
+                  </p>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', borderTop: '1px solid var(--color-rule)', paddingTop: '0.75rem' }}>
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    onClick={() => handleRemove(item.athleteId)}
+                  >
+                    <Trash2 size={14} />
+                    <span>Remove</span>
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => navigate(`/scout/athlete/${item.athleteId}`)}
+                  >
+                    <Eye size={14} />
+                    <span>View Profile</span>
+                  </Button>
+                </div>
+              </div>
             ))}
-          </motion.div>
+          </div>
         ) : (
-          <Card variant="solid" className="text-center p-16 border-dashed border-white/10">
-            <Users size={48} className="text-white/20 mx-auto mb-4" />
-            <h3 className="text-lg font-bold text-white mb-1">NO ATHLETES IN WATCHLIST</h3>
-            <p className="text-gray-400 text-sm max-w-md mx-auto mb-6">
-              Add promising athletes to your private watchlist from the Discovery feed or Prospect Map.
+          <div style={{
+            background: 'var(--color-paper-2)',
+            border: '1px solid var(--color-rule)',
+            borderRadius: 'var(--radius-base, 4px)',
+            padding: '4rem 1.5rem',
+            textAlign: 'center',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '0.75rem'
+          }}>
+            <Users size={48} style={{ opacity: 0.35, color: 'var(--color-accent)' }} />
+            <h3 style={{ margin: 0, color: 'var(--color-ink)' }}>No Athletes in Watchlist</h3>
+            <p style={{ margin: '0 0 1rem', color: 'var(--color-ink-muted)', maxWidth: '440px', fontSize: '0.9rem' }}>
+              Add promising athletes to your private watchlist from the Discovery feed or Talent Map.
             </p>
-            <Button variant="primary" size="md" onClick={() => navigate('/scout/dashboard')}>
+            <Button variant="primary" size="sm" onClick={() => navigate('/scout/dashboard')}>
               Browse Athletes
             </Button>
-          </Card>
+          </div>
         )}
       </div>
     </ScoutLayout>

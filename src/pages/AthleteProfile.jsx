@@ -1,49 +1,63 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  Save, Video, MapPin, Trophy, Info, 
-  Play, Globe, ShieldCheck, ChevronRight, Zap,
-  Activity, Target, Timer, UploadCloud, AlertCircle, RefreshCw, 
-  Trash2, Heart, Download, User, CheckCircle2, Sparkles, Eye, Share2, Compass, Cpu, Check, Flame
+  Save, Video, MapPin, Trophy, Play, 
+  UploadCloud, AlertCircle, Trash2, Heart, Download, 
+  User, CheckCircle2, Eye, MessageSquare, Share2, Plus, Sparkles, Film, ShieldCheck
 } from 'lucide-react';
 import AthleteLayout from '../components/AthleteLayout';
 import { athleteService, uploadService, reelService, scoutService } from '../services/api';
-import { SPORTS_CONFIG } from '../config/SportsConfig';
 import VideoPlayer from '../components/VideoPlayer';
-import Chart from 'react-apexcharts';
-import { useTheme } from '../context/ThemeContext';
+import { Button, Badge, Card, Input, Select } from '../components/ui';
 import './AthleteProfile.css';
+
+const SPORT_OPTIONS = [
+  { value: 'Cricket', label: 'Cricket' },
+  { value: 'Football', label: 'Football' },
+  { value: 'Basketball', label: 'Basketball' },
+  { value: 'Badminton', label: 'Badminton' },
+  { value: 'Athletics', label: 'Athletics' },
+  { value: 'Tennis', label: 'Tennis' },
+  { value: 'Kabaddi', label: 'Kabaddi' },
+  { value: 'Hockey', label: 'Hockey' }
+];
+
+const AGE_GROUP_OPTIONS = [
+  { value: 'U14', label: 'Under 14 (U14)' },
+  { value: 'U16', label: 'Under 16 (U16)' },
+  { value: 'U17', label: 'Under 17 (U17)' },
+  { value: 'U19', label: 'Under 19 (U19)' },
+  { value: 'U23', label: 'Under 23 (U23)' },
+  { value: 'SENIOR', label: 'Senior Category' }
+];
 
 export default function AthleteProfile() {
   const navigate = useNavigate();
-  const { theme } = useTheme();
-  const isHeritage = theme === 'heritage';
 
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState(null);
-  const [activeTab, setActiveTab] = useState('telemetry'); // telemetry, editor, reels, scouts
+  const [activeTab, setActiveTab] = useState('reels'); // 'reels' | 'editor' | 'scouts'
 
-  // Edit form state with unhardcoded location defaults
+  // Edit form state
   const [formData, setFormData] = useState({
     name: '',
     sport: 'Cricket',
     ageGroup: 'U19',
+    position: '',
     city: '',
     state: '',
     bio: '',
     videoUrl: '',
-    photoUrl: '',
-    latitude: null,
-    longitude: null
+    photoUrl: ''
   });
 
-  // Reels list and upload states
+  // Media list & upload state
   const [myReels, setMyReels] = useState([]);
   const [selectedVideo, setSelectedVideo] = useState(null);
+  const [showUploadForm, setShowUploadForm] = useState(false);
   const [uploadFile, setUploadFile] = useState(null);
   const [uploadDesc, setUploadDesc] = useState('');
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -53,13 +67,9 @@ export default function AthleteProfile() {
   // Photo upload
   const [photoUploading, setPhotoUploading] = useState(false);
 
-  // Scouts who shortlisted
+  // Scouts who shortlisted this athlete
   const [shortlistedScouts, setShortlistedScouts] = useState([]);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
-
-  // Dynamic config based on selected sport
-  const currentSportConfig = SPORTS_CONFIG[formData.sport] || SPORTS_CONFIG.Cricket || SPORTS_CONFIG.General;
-  const primaryAccent = isHeritage ? '#0E7C6B' : (currentSportConfig.primaryColor || '#00a8ff');
 
   const fetchProfileAndData = async () => {
     try {
@@ -72,20 +82,19 @@ export default function AthleteProfile() {
           name: data.name || '',
           sport: data.sport || 'Cricket',
           ageGroup: data.ageGroup || 'U19',
+          position: data.position || '',
           city: data.city || '',
           state: data.state || '',
           bio: data.bio || '',
           videoUrl: data.videoUrl || '',
-          photoUrl: data.photoUrl || '',
-          latitude: data.latitude,
-          longitude: data.longitude
+          photoUrl: data.photoUrl || ''
         });
         
-        fetchOwnReels(data.id);
+        await fetchOwnReels(data.id);
       }
     } catch (err) {
       if (err.response?.status !== 404) {
-        setError('Network telemetry interrupted. Click below to reconnect.');
+        setError('Unable to load athlete profile. Please try refreshing.');
       } else {
         setProfile(null);
       }
@@ -96,16 +105,14 @@ export default function AthleteProfile() {
 
   const fetchOwnReels = async (athleteId) => {
     try {
-      const { data } = await reelService.getReels();
-      const reelItems = Array.isArray(data) ? data : (data?.content || []);
-      const athleteReels = reelItems.filter(r => r.athleteId === athleteId);
-      setMyReels(athleteReels);
-      
-      if (athleteReels.length > 0 && athleteReels[0].aiMetadata) {
-        try {
-          const parsed = JSON.parse(athleteReels[0].aiMetadata);
-          setBiomechanicalReport(parsed);
-        } catch (e) {}
+      if (athleteId) {
+        const { data } = await reelService.getAthletePosts(athleteId);
+        const reelItems = Array.isArray(data) ? data : (data?.content || []);
+        setMyReels(reelItems);
+      } else {
+        const { data } = await reelService.getReels();
+        const reelItems = Array.isArray(data) ? data : (data?.content || []);
+        setMyReels(reelItems);
       }
     } catch (e) {
       console.warn("Could not load reels:", e);
@@ -117,7 +124,7 @@ export default function AthleteProfile() {
       const { data } = await scoutService.getScoutsWhoShortlisted();
       setShortlistedScouts(data || []);
     } catch (e) {
-      console.warn("Could not load scout telemetry:", e);
+      console.warn("Could not load shortlisted scouts:", e);
     }
   };
 
@@ -136,7 +143,7 @@ export default function AthleteProfile() {
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
     } catch (err) {
-      const msg = err.response?.data?.message || err.response?.data?.error || 'Failed to save technical dossier.';
+      const msg = err.response?.data?.message || err.response?.data?.error || 'Failed to save athlete profile.';
       setError(msg);
     } finally {
       setSaving(false);
@@ -170,13 +177,14 @@ export default function AthleteProfile() {
     setUploadError(null);
 
     try {
-      const { data } = await uploadService.uploadVideo(uploadFile, uploadDesc, (progress) => {
+      await uploadService.uploadVideo(uploadFile, uploadDesc, (progress) => {
         setUploadProgress(progress);
       });
 
       setUploadState('SUCCESS');
       setUploadFile(null);
       setUploadDesc('');
+      setShowUploadForm(false);
       
       if (profile?.id) {
         await fetchOwnReels(profile.id);
@@ -190,19 +198,30 @@ export default function AthleteProfile() {
 
     } catch (err) {
       console.error("Upload error:", err);
-      setUploadError(err.response?.data?.error || err.message || 'Video processing failed.');
+      setUploadError(err.response?.data?.error || err.message || 'Video upload failed.');
       setUploadState('ERROR');
     }
   };
 
+  const handleDeleteReel = async (reelId) => {
+    if (!window.confirm("Are you sure you want to delete this performance reel?")) return;
+    try {
+      await reelService.deleteReel(reelId);
+      setMyReels(prev => prev.filter(r => r.id !== reelId));
+    } catch (err) {
+      alert("Failed to delete reel: " + (err.response?.data?.message || err.message));
+    }
+  };
+
   const handleExportPdf = async () => {
+    if (!profile?.id) return;
     try {
       setDownloadingPdf(true);
-      const response = await athleteService.exportPdf();
+      const response = await athleteService.exportProfile(profile.id);
       const blob = new Blob([response.data], { type: 'application/pdf' });
       const link = document.createElement('a');
       link.href = window.URL.createObjectURL(blob);
-      link.download = `Athletic_Dossier_${formData.name.replace(/\s+/g, '_') || 'Profile'}.pdf`;
+      link.download = `Athlete_Portfolio_${formData.name.replace(/\s+/g, '_') || 'Profile'}.pdf`;
       link.click();
       link.remove();
     } catch (err) {
@@ -212,81 +231,19 @@ export default function AthleteProfile() {
     }
   };
 
-  // Check if real metrics exist from video scanning
-  const hasRecordedMetrics = Boolean(profile?.metrics && profile.metrics.length > 0);
-  const activeSportMetrics = currentSportConfig.metrics || [];
-  const currentMetricValues = activeSportMetrics.map(m => {
-    const saved = profile?.metrics?.find(pm => pm.type === m.key);
-    return {
-      label: m.label,
-      val: saved ? Math.round(saved.value) : 0,
-      unit: m.unit || 'pts'
-    };
-  });
-
-  const radarOptions = {
-    chart: {
-      toolbar: { show: false },
-      background: 'transparent',
-      dropShadow: { enabled: !isHeritage, blur: 4, left: 1, top: 1, opacity: 0.2 }
-    },
-    colors: [primaryAccent],
-    fill: { opacity: isHeritage ? 0.22 : 0.35 },
-    stroke: { width: 2.5, curve: 'smooth' },
-    markers: { 
-      size: 4, 
-      colors: [isHeritage ? '#ffffff' : '#000000'], 
-      strokeColors: primaryAccent, 
-      strokeWidth: 2 
-    },
-    xaxis: {
-      categories: currentMetricValues.map(m => m.label.toUpperCase()),
-      labels: {
-        style: {
-          colors: currentMetricValues.map(() => isHeritage ? '#5A5A6E' : '#a0a0b2'),
-          fontSize: '10px',
-          fontFamily: 'Rajdhani, sans-serif',
-          fontWeight: 700
-        }
-      }
-    },
-    yaxis: { show: false, min: 0, max: 100 },
-    plotOptions: {
-      radar: {
-        polygons: {
-          strokeColors: isHeritage ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.08)',
-          connectorColors: isHeritage ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.08)',
-          fill: { colors: ['transparent', isHeritage ? 'rgba(14, 124, 107, 0.02)' : 'rgba(255, 255, 255, 0.015)'] }
-        }
-      }
-    },
-    theme: { mode: isHeritage ? 'light' : 'dark' },
-    tooltip: { theme: isHeritage ? 'light' : 'dark' }
-  };
-
-  const radarSeries = [{
-    name: `${formData.sport.toUpperCase()} TELEMETRY`,
-    data: currentMetricValues.map(m => Math.min(100, m.val))
-  }];
-
-  const averageRating = hasRecordedMetrics ? (
-    currentMetricValues.reduce((acc, m) => acc + Math.min(100, m.val), 0) / (currentMetricValues.length || 1)
-  ).toFixed(1) : 0;
-
-  const displayLocation = formData.city 
-    ? `${formData.city}${formData.state ? `, ${formData.state}` : ''}`
-    : 'Location Unset (Click Edit Parameters)';
+  const displayLocation = [formData.city, formData.state].filter(Boolean).join(', ') || 'Location not specified';
 
   return (
     <AthleteLayout>
-      <div className="athlete-profile-container" style={{ '--sport-color': primaryAccent }}>
+      <div className="athlete-profile-container">
         
         {/* ========================================================
-            HERO SHOWCASE HEADER
+            ATHLETE PORTFOLIO HERO
         ======================================================== */}
         <div className="athlete-hero-card">
           <div className="athlete-hero-inner">
             <div className="athlete-hero-left">
+              {/* Avatar with Upload */}
               <label className="athlete-avatar-wrapper" htmlFor="avatarUpload">
                 <input 
                   id="avatarUpload" 
@@ -298,93 +255,108 @@ export default function AthleteProfile() {
                 {formData.photoUrl ? (
                   <img src={formData.photoUrl} alt="Athlete" className="athlete-avatar-img" />
                 ) : (
-                  <User size={48} color="var(--sport-color)" />
+                  <div className="athlete-avatar-placeholder">
+                    {formData.name ? formData.name.charAt(0).toUpperCase() : <User size={40} />}
+                  </div>
                 )}
                 <div className="athlete-avatar-upload-overlay">
                   <UploadCloud size={16} />
-                  <span>{photoUploading ? 'Uploading...' : 'Change Photo'}</span>
+                  <span>{photoUploading ? 'Saving...' : 'Photo'}</span>
                 </div>
               </label>
 
+              {/* Bio & Details */}
               <div className="athlete-hero-info">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.35rem' }}>
-                  <span className="verified-pill">
-                    <CheckCircle2 size={12} />
-                    <span>Cryptographically Verified</span>
-                  </span>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--sport-color)', fontWeight: 700, letterSpacing: '1px', textTransform: 'uppercase' }}>
-                    {formData.sport} // {formData.ageGroup}
-                  </span>
+                <div className="athlete-badges-row">
+                  <Badge variant="accent">{formData.sport || 'ATHLETE'}</Badge>
+                  {formData.position && <Badge variant="secondary">{formData.position}</Badge>}
+                  <Badge variant="outline">{formData.ageGroup || 'U19'}</Badge>
                 </div>
 
-                <h1>{formData.name || profile?.name || 'ATHLETE DOSSIER'}</h1>
+                <h1 className="athlete-name-heading">{formData.name || profile?.name || 'Athlete Profile'}</h1>
 
                 <div className="athlete-meta-row">
                   <div className="athlete-meta-item">
-                    <MapPin size={14} color="var(--sport-color)" />
+                    <MapPin size={15} />
                     <span>{displayLocation}</span>
                   </div>
                   <div className="athlete-meta-item">
-                    <Trophy size={14} color="var(--sport-color)" />
-                    <span>Status: {hasRecordedMetrics ? 'Active Prospect' : 'Verified Athlete'}</span>
-                  </div>
-                  <div className="athlete-meta-item">
-                    <Eye size={14} color="var(--sport-color)" />
-                    <span>{shortlistedScouts.length} Scouts Tracking</span>
+                    <Trophy size={15} />
+                    <span>Active Competitor</span>
                   </div>
                 </div>
+
+                {formData.bio && (
+                  <p className="athlete-bio-snippet">{formData.bio}</p>
+                )}
               </div>
             </div>
 
+            {/* Quick Actions */}
             <div className="athlete-hero-actions">
-              <button 
-                type="button" 
-                className="btn-hero-action"
+              <Button 
+                variant="outline" 
+                size="sm"
                 onClick={handleExportPdf}
-                disabled={downloadingPdf}
+                disabled={downloadingPdf || !profile?.id}
               >
-                <Download size={16} />
-                <span>{downloadingPdf ? 'Generating PDF...' : 'Export Dossier PDF'}</span>
-              </button>
-              <button 
-                type="button" 
-                className="btn-hero-action btn-hero-primary"
-                onClick={() => setActiveTab('reels')}
+                <Download size={15} />
+                <span>{downloadingPdf ? 'Generating...' : 'Export PDF'}</span>
+              </Button>
+              <Button 
+                variant="primary" 
+                size="sm"
+                onClick={() => {
+                  setActiveTab('reels');
+                  setShowUploadForm(true);
+                }}
               >
-                <Video size={16} />
-                <span>Upload Match Reel</span>
-              </button>
+                <Plus size={15} />
+                <span>Upload Performance</span>
+              </Button>
+            </div>
+          </div>
+
+          {/* Stats Bar */}
+          <div className="athlete-stats-bar">
+            <div className="athlete-stat-box">
+              <span className="athlete-stat-value">{myReels.length}</span>
+              <span className="athlete-stat-label">Showcase Reels</span>
+            </div>
+            <div className="athlete-stat-box">
+              <span className="athlete-stat-value">{profile?.followersCount || 0}</span>
+              <span className="athlete-stat-label">Followers</span>
+            </div>
+            <div className="athlete-stat-box">
+              <span className="athlete-stat-value">{profile?.followingCount || 0}</span>
+              <span className="athlete-stat-label">Following</span>
+            </div>
+            <div className="athlete-stat-box">
+              <span className="athlete-stat-value">{shortlistedScouts.length}</span>
+              <span className="athlete-stat-label">Scouts Watching</span>
             </div>
           </div>
         </div>
 
         {/* ========================================================
-            TAB BAR
+            NAVIGATION TABS
         ======================================================== */}
         <div className="profile-tabs-bar">
           <button 
             type="button" 
-            className={`profile-tab-btn ${activeTab === 'telemetry' ? 'active' : ''}`}
-            onClick={() => setActiveTab('telemetry')}
+            className={`profile-tab-btn ${activeTab === 'reels' ? 'active' : ''}`}
+            onClick={() => setActiveTab('reels')}
           >
-            <Activity size={18} />
-            <span>Telemetry & Radar ({formData.sport})</span>
+            <Film size={18} />
+            <span>Media Showcase ({myReels.length})</span>
           </button>
           <button 
             type="button" 
             className={`profile-tab-btn ${activeTab === 'editor' ? 'active' : ''}`}
             onClick={() => setActiveTab('editor')}
           >
-            <Info size={18} />
-            <span>Edit Parameters</span>
-          </button>
-          <button 
-            type="button" 
-            className={`profile-tab-btn ${activeTab === 'reels' ? 'active' : ''}`}
-            onClick={() => setActiveTab('reels')}
-          >
-            <Video size={18} />
-            <span>Reels & Media Showcase ({myReels.length})</span>
+            <User size={18} />
+            <span>Profile Information</span>
           </button>
           <button 
             type="button" 
@@ -392,441 +364,176 @@ export default function AthleteProfile() {
             onClick={() => setActiveTab('scouts')}
           >
             <ShieldCheck size={18} />
-            <span>Scout Attention Radar ({shortlistedScouts.length})</span>
+            <span>Scout Watchlist ({shortlistedScouts.length})</span>
           </button>
         </div>
 
-        {/* Feedback Banners */}
+        {/* Alerts */}
         {success && (
-          <div style={{
-            background: 'var(--gr-badge-bg)',
-            border: '1px solid var(--gr-badge-border)',
-            color: 'var(--gr-green)',
-            padding: '0.9rem 1.25rem',
-            borderRadius: '12px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.6rem',
-            fontSize: '0.88rem'
-          }}>
+          <div className="profile-alert profile-alert-success">
             <CheckCircle2 size={18} />
-            <span>Dossier successfully updated and synchronized with recruitment grid!</span>
+            <span>Profile successfully updated!</span>
           </div>
         )}
 
         {error && (
-          <div style={{
-            background: 'rgba(239, 68, 68, 0.08)',
-            border: '1px solid rgba(239, 68, 68, 0.25)',
-            color: isHeritage ? '#b71c1c' : '#ef4444',
-            padding: '0.9rem 1.25rem',
-            borderRadius: '12px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.6rem',
-            fontSize: '0.88rem'
-          }}>
+          <div className="profile-alert profile-alert-error">
             <AlertCircle size={18} />
             <span>{error}</span>
           </div>
         )}
 
         {/* ========================================================
-            TAB 1: TELEMETRY & RADAR
-        ======================================================== */}
-        {activeTab === 'telemetry' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-            
-            {!hasRecordedMetrics ? (
-              <div className="showcase-card" style={{ textAlign: 'center', padding: '3.5rem 2rem' }}>
-                <div style={{
-                  width: '64px',
-                  height: '64px',
-                  borderRadius: '50%',
-                  background: 'var(--gr-badge-bg)',
-                  border: '1px solid var(--gr-badge-border)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  margin: '0 auto 1.5rem',
-                  color: 'var(--sport-color)'
-                }}>
-                  <Zap size={32} />
-                </div>
-                <h3 style={{ fontFamily: 'Rajdhani', fontSize: '1.75rem', fontWeight: 800, color: 'var(--gr-text)', margin: '0 0 0.5rem' }}>
-                  NO AI TELEMETRY EXTRACTED YET
-                </h3>
-                <p style={{ color: 'var(--gr-text3)', fontSize: '0.92rem', maxWidth: '480px', margin: '0 auto 1.75rem', lineHeight: 1.6 }}>
-                  Welcome to Grassroots Radar. Your profile does not contain fake or simulated data. Upload your raw <strong>{formData.sport}</strong> match footage or training drill to extract live biomechanical angles and generate your official radar chart.
-                </p>
-                <button 
-                  type="button" 
-                  className="btn-hero-action btn-hero-primary"
-                  onClick={() => setActiveTab('reels')}
-                  style={{ margin: '0 auto' }}
-                >
-                  <Video size={18} />
-                  <span>Upload Match Reel to Generate Radar</span>
-                </button>
-              </div>
-            ) : (
-              <div className="section-grid-2">
-                <div className="showcase-card">
-                  <div className="showcase-card-header">
-                    <h3 className="card-heading">
-                      <Activity size={20} color="var(--sport-color)" />
-                      <span>{formData.sport.toUpperCase()} PERFORMANCE RADAR</span>
-                    </h3>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--gr-text3)', textTransform: 'uppercase', letterSpacing: '1px' }}>
-                      AI CALIBRATED
-                    </span>
-                  </div>
-
-                  <div style={{ minHeight: '340px' }}>
-                    <Chart options={radarOptions} series={radarSeries} type="radar" height={340} />
-                  </div>
-
-                  <p style={{ color: 'var(--gr-text3)', fontSize: '0.85rem', lineHeight: 1.6, marginTop: '1rem', borderTop: '1px solid var(--gr-border)', paddingTop: '1rem' }}>
-                    Tactical evaluation for <strong>{formData.sport}</strong> calculated from computer vision tracking and pose skeletal analysis across match highlights.
-                  </p>
-                </div>
-
-                <div className="showcase-card">
-                  <div className="showcase-card-header">
-                    <h3 className="card-heading">
-                      <Zap size={20} color="var(--sport-color)" />
-                      <span>BIOMECHANICAL METRICS ({formData.sport})</span>
-                    </h3>
-                  </div>
-
-                  <div className="metric-row-grid">
-                    {currentMetricValues.map((m, idx) => (
-                      <div key={idx} className="metric-stat-card">
-                        <div className="metric-header">
-                          <span>{m.label}</span>
-                          <span style={{ color: 'var(--sport-color)' }}>{m.val >= 90 ? 'ELITE' : 'ACTIVE'}</span>
-                        </div>
-                        <div className="metric-value-huge">
-                          {m.val} <span style={{ fontSize: '0.9rem', color: 'var(--gr-text3)' }}>{m.unit}</span>
-                        </div>
-                        <div className="metric-progress-track">
-                          <div className="metric-progress-fill" style={{ width: `${Math.min(100, m.val)}%` }} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div style={{
-                    background: 'var(--gr-input-bg)',
-                    border: '1px solid var(--gr-border)',
-                    borderRadius: '14px',
-                    padding: '1.25rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between'
-                  }}>
-                    <div>
-                      <h4 style={{ margin: 0, color: 'var(--gr-text)', fontSize: '0.9rem' }}>Scout Readiness Rating</h4>
-                      <p style={{ margin: '0.25rem 0 0 0', color: 'var(--gr-text3)', fontSize: '0.75rem' }}>Verified AI Telemetry</p>
-                    </div>
-                    <div style={{
-                      fontFamily: 'Rajdhani',
-                      fontSize: '1.5rem',
-                      fontWeight: 800,
-                      color: 'var(--sport-color)'
-                    }}>
-                      {averageRating} / 100
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-          </div>
-        )}
-
-        {/* ========================================================
-            TAB 2: EDIT DOSSIER PARAMETERS
-        ======================================================== */}
-        {activeTab === 'editor' && (
-          <div className="showcase-card">
-            <div className="showcase-card-header">
-              <h3 className="card-heading">
-                <Info size={20} color="var(--sport-color)" />
-                <span>TECHNICAL & GEOGRAPHIC PARAMETERS</span>
-              </h3>
-            </div>
-
-            <form onSubmit={handleSave} className="profile-form-grid">
-              <div className="form-group">
-                <label className="form-label">Full Name</label>
-                <input 
-                  type="text" 
-                  className="form-control"
-                  value={formData.name}
-                  onChange={e => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="Enter full name"
-                  required 
-                />
-              </div>
-
-              <div className="form-group">
-                <label className="form-label">Sport Discipline</label>
-                <select 
-                  className="form-control form-select"
-                  value={formData.sport}
-                  onChange={e => setFormData({ ...formData, sport: e.target.value })}
-                  required
-                >
-                  <option value="Cricket">🏏 Cricket</option>
-                  <option value="Football">⚽ Football</option>
-                  <option value="Basketball">🏀 Basketball</option>
-                  <option value="Badminton">🏸 Badminton</option>
-                  <option value="Athletics">🏃 Athletics</option>
-                </select>
-              </div>
-
-              <div className="form-group">
-                <label className="form-label">Age Bracket</label>
-                <select 
-                  className="form-control form-select"
-                  value={formData.ageGroup}
-                  onChange={e => setFormData({ ...formData, ageGroup: e.target.value })}
-                  required
-                >
-                  <option value="U16">Under 16 (U16)</option>
-                  <option value="U17">Under 17 (U17)</option>
-                  <option value="U19">Under 19 (U19)</option>
-                  <option value="U23">Under 23 (U23)</option>
-                  <option value="SENIOR">Senior Category</option>
-                </select>
-              </div>
-
-              <div className="form-group">
-                <label className="form-label">City</label>
-                <input 
-                  type="text" 
-                  className="form-control"
-                  value={formData.city}
-                  onChange={e => setFormData({ ...formData, city: e.target.value })}
-                  placeholder="e.g. Chandigarh, Mumbai, Delhi"
-                />
-              </div>
-
-              <div className="form-group">
-                <label className="form-label">State / Province</label>
-                <input 
-                  type="text" 
-                  className="form-control"
-                  value={formData.state}
-                  onChange={e => setFormData({ ...formData, state: e.target.value })}
-                  placeholder="e.g. Punjab, Maharashtra"
-                />
-              </div>
-
-              <div className="form-group">
-                <label className="form-label">Highlights Video Link (Optional)</label>
-                <input 
-                  type="url" 
-                  className="form-control"
-                  value={formData.videoUrl}
-                  onChange={e => setFormData({ ...formData, videoUrl: e.target.value })}
-                  placeholder="https://res.cloudinary.com/demo/video/sample.mp4"
-                />
-              </div>
-
-              <div className="form-group form-full-width">
-                <label className="form-label">Scouting Bio & Tactical Pitch</label>
-                <textarea 
-                  className="form-control form-textarea"
-                  value={formData.bio}
-                  onChange={e => setFormData({ ...formData, bio: e.target.value })}
-                  placeholder="Summarize playing style, standout strengths, match achievements, preferred positions, and academy background..."
-                />
-              </div>
-
-              <div className="form-full-width" style={{ marginTop: '1rem', display: 'flex', justifyContent: 'flex-end' }}>
-                <button 
-                  type="submit" 
-                  className="btn-hero-action btn-hero-primary"
-                  disabled={saving}
-                  style={{ minWidth: '200px' }}
-                >
-                  <Save size={18} />
-                  <span>{saving ? 'Synchronizing...' : 'Save Dossier'}</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        )}
-
-        {/* ========================================================
-            TAB 3: REELS & HIGHLIGHTS
+            TAB 1: MEDIA SHOWCASE & REELS
         ======================================================== */}
         {activeTab === 'reels' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-            {/* Upload Box */}
+          <div className="tab-pane-content">
+            {/* Upload Box (Toggleable) */}
             <div className="showcase-card">
               <div className="showcase-card-header">
-                <h3 className="card-heading">
-                  <UploadCloud size={20} color="var(--sport-color)" />
-                  <span>UPLOAD 4K {formData.sport.toUpperCase()} REEL</span>
-                </h3>
+                <div>
+                  <h3 className="card-heading">
+                    <Video size={20} />
+                    <span>Upload Performance Video</span>
+                  </h3>
+                  <p className="card-subheading">Share match clips, drill highlights, or technique reels with scouts.</p>
+                </div>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setShowUploadForm(!showUploadForm)}
+                >
+                  {showUploadForm ? 'Close Dropzone' : 'Open Dropzone'}
+                </Button>
               </div>
 
-              <form onSubmit={handleVideoUpload} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                <label className={`video-dropzone ${uploadFile ? 'active' : ''}`} htmlFor="reelFileInput">
-                  <input 
-                    id="reelFileInput"
-                    type="file" 
-                    accept="video/*" 
-                    onChange={e => setUploadFile(e.target.files?.[0] || null)} 
-                    style={{ display: 'none' }} 
+              {showUploadForm && (
+                <form onSubmit={handleVideoUpload} className="upload-form-wrapper">
+                  <label className={`video-dropzone ${uploadFile ? 'has-file' : ''}`} htmlFor="reelFileInput">
+                    <input 
+                      id="reelFileInput"
+                      type="file" 
+                      accept="video/*" 
+                      onChange={e => setUploadFile(e.target.files?.[0] || null)} 
+                      style={{ display: 'none' }} 
+                    />
+                    <div className="dropzone-icon">
+                      <UploadCloud size={32} />
+                    </div>
+                    <div>
+                      <h4 className="dropzone-title">
+                        {uploadFile ? uploadFile.name : 'Click to select or drag video here'}
+                      </h4>
+                      <p className="dropzone-hint">
+                        MP4, MOV, WebM up to 100MB • Published to your profile and the Talent Feed
+                      </p>
+                    </div>
+                  </label>
+
+                  <Input 
+                    placeholder="Enter video description, match context, or skills demonstrated..."
+                    value={uploadDesc}
+                    onChange={e => setUploadDesc(e.target.value)}
                   />
-                  <div className="dropzone-icon-wrap">
-                    <Video size={28} />
-                  </div>
-                  <div>
-                    <h4 style={{ margin: 0, color: 'var(--gr-text)', fontSize: '1rem' }}>
-                      {uploadFile ? uploadFile.name : 'Select or Drag & Drop Match Footage'}
-                    </h4>
-                    <p style={{ margin: '0.25rem 0 0 0', color: 'var(--gr-text3)', fontSize: '0.8rem' }}>
-                      MP4, MOV, WebM up to 100MB • Published directly to Talent Discovery Feed
-                    </p>
-                  </div>
-                </label>
 
-                <input 
-                  type="text" 
-                  className="form-control"
-                  placeholder={`Reel description & tactical tags (e.g. 'Match Winning Cover Drive & Quick Single in Semis #cricket')`}
-                  value={uploadDesc}
-                  onChange={e => setUploadDesc(e.target.value)}
-                />
-
-                {uploadState === 'UPLOADING' && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--gr-text)', fontSize: '0.8rem' }}>
-                      <span>Uploading to Media Grid...</span>
-                      <span>{uploadProgress}%</span>
+                  {uploadState === 'UPLOADING' && (
+                    <div className="upload-progress-wrapper">
+                      <div className="upload-progress-text">
+                        <span>Uploading performance footage...</span>
+                        <span className="font-mono">{uploadProgress}%</span>
+                      </div>
+                      <div className="upload-progress-bar">
+                        <div className="upload-progress-fill" style={{ width: `${uploadProgress}%` }} />
+                      </div>
                     </div>
-                    <div className="metric-progress-track">
-                      <div className="metric-progress-fill" style={{ width: `${uploadProgress}%` }} />
+                  )}
+
+                  {uploadState === 'SUCCESS' && (
+                    <div className="profile-alert profile-alert-success">
+                      <CheckCircle2 size={16} />
+                      <span>Performance video published successfully!</span>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {uploadState === 'PROCESSING' && (
-                  <div style={{ color: 'var(--sport-color)', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <RefreshCw size={16} className="spin" />
-                    <span>Publishing reel to Scout & Athlete Discovery Feed...</span>
-                  </div>
-                )}
+                  {uploadError && (
+                    <div className="profile-alert profile-alert-error">
+                      <AlertCircle size={16} />
+                      <span>{uploadError}</span>
+                    </div>
+                  )}
 
-                {uploadState === 'SUCCESS' && (
-                  <div style={{ color: 'var(--gr-green)', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <CheckCircle2 size={16} />
-                    <span>Reel published! Now live on the Talent Feed for scouts.</span>
+                  <div className="upload-form-actions">
+                    <Button 
+                      type="submit" 
+                      variant="primary" 
+                      disabled={!uploadFile || uploadState === 'UPLOADING'}
+                    >
+                      <Video size={16} />
+                      <span>{uploadState === 'UPLOADING' ? 'Uploading...' : 'Publish Performance Video'}</span>
+                    </Button>
                   </div>
-                )}
-
-                {uploadError && (
-                  <div style={{ color: '#ef4444', fontSize: '0.85rem' }}>
-                    {uploadError}
-                  </div>
-                )}
-
-                <button 
-                  type="submit" 
-                  className="btn-hero-action btn-hero-primary"
-                  disabled={!uploadFile || uploadState === 'UPLOADING' || uploadState === 'PROCESSING'}
-                  style={{ alignSelf: 'flex-start' }}
-                >
-                  <Video size={18} />
-                  <span>Publish Reel to Talent Feed</span>
-                </button>
-              </form>
+                </form>
+              )}
             </div>
 
-            {/* Reels Grid */}
+            {/* Published Media Grid */}
             <div className="showcase-card">
               <div className="showcase-card-header">
                 <h3 className="card-heading">
-                  <Play size={20} color="var(--sport-color)" />
-                  <span>PUBLISHED {formData.sport.toUpperCase()} REELS ({myReels.length})</span>
+                  <Film size={20} />
+                  <span>Published Media ({myReels.length})</span>
                 </h3>
               </div>
 
               {myReels.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--gr-text3)' }}>
-                  <Video size={48} style={{ margin: '0 auto 1rem', opacity: 0.3 }} />
-                  <p>No match reels published yet. Upload your first clip above to get scouted and analyze your telemetry!</p>
+                <div className="empty-state-card">
+                  <Video size={48} className="empty-state-icon" />
+                  <h4>No performance media uploaded yet</h4>
+                  <p>Upload your first match clip or training session above to get noticed by talent scouts.</p>
+                  <Button variant="primary" size="sm" onClick={() => setShowUploadForm(true)}>
+                    <Plus size={16} />
+                    <span>Upload Performance Video</span>
+                  </Button>
                 </div>
               ) : (
-                <div className="reels-showcase-grid">
+                <div className="reels-media-grid">
                   {myReels.map((reel) => (
-                    <div key={reel.id} className="reel-card-item">
+                    <div key={reel.id} className="reel-media-card">
                       <div 
-                        className="reel-thumbnail-wrap" 
+                        className="reel-thumbnail-box"
                         onClick={() => setSelectedVideo({ url: reel.videoUrl, title: reel.description, athleteName: formData.name })}
                       >
-                        <video src={reel.videoUrl} style={{ width: '100%', height: '100%', objectFit: 'cover' }} muted />
+                        <video src={reel.videoUrl} preload="metadata" muted />
                         <div className="reel-play-overlay">
-                          <div className="play-circle">
-                            <Play size={18} />
+                          <div className="play-button-icon">
+                            <Play size={20} />
                           </div>
                         </div>
                       </div>
 
-                      <div className="reel-content-body">
-                        <h4 className="reel-title">{reel.description || 'Match Footage Highlights'}</h4>
+                      <div className="reel-card-footer">
+                        <p className="reel-caption">{reel.description || 'Performance highlight'}</p>
                         
-                        <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem', flexWrap: 'wrap' }}>
-                          <button
-                            type="button"
-                            onClick={() => setSelectedVideo({ url: reel.videoUrl, title: reel.description, athleteName: formData.name })}
-                            style={{
-                              flex: 1,
-                              background: 'var(--gr-input-bg)',
-                              border: '1px solid var(--gr-border)',
-                              borderRadius: '8px',
-                              padding: '0.5rem 0.75rem',
-                              color: 'var(--gr-text)',
-                              fontSize: '0.75rem',
-                              fontWeight: 600,
-                              cursor: 'pointer',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              gap: '0.35rem'
-                            }}
-                          >
-                            <Play size={14} />
-                            <span>Watch</span>
-                          </button>
+                        <div className="reel-stats-row">
+                          <div className="reel-stat-chip">
+                            <Heart size={14} />
+                            <span className="font-mono">{reel.likeCount || 0}</span>
+                          </div>
+                          <div className="reel-stat-chip">
+                            <MessageSquare size={14} />
+                            <span className="font-mono">{reel.commentsCount || 0}</span>
+                          </div>
 
-                          <button
-                            type="button"
-                            onClick={() => navigate('/athlete/performance')}
-                            style={{
-                              flex: 1.2,
-                              background: 'var(--gr-badge-bg)',
-                              border: '1px solid var(--gr-badge-border)',
-                              color: 'var(--gr-green)',
-                              borderRadius: '8px',
-                              padding: '0.5rem 0.75rem',
-                              fontSize: '0.75rem',
-                              fontWeight: 700,
-                              cursor: 'pointer',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              gap: '0.35rem'
-                            }}
-                          >
-                            <Flame size={14} />
-                            <span>View on Feed</span>
-                          </button>
+                          <div className="reel-card-actions">
+                            <button 
+                              type="button" 
+                              className="reel-action-btn delete-btn"
+                              title="Delete reel"
+                              onClick={() => handleDeleteReel(reel.id)}
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -838,37 +545,144 @@ export default function AthleteProfile() {
         )}
 
         {/* ========================================================
-            TAB 4: SCOUT ATTENTION RADAR
+            TAB 2: EDIT PROFILE
+        ======================================================== */}
+        {activeTab === 'editor' && (
+          <div className="showcase-card">
+            <div className="showcase-card-header">
+              <h3 className="card-heading">
+                <User size={20} />
+                <span>Profile & Sporting Information</span>
+              </h3>
+              <p className="card-subheading">Update your athlete profile details visible to coaches, scouts, and teammates.</p>
+            </div>
+
+            <form onSubmit={handleSave} className="profile-form-grid">
+              <div className="form-grid-2">
+                <Input 
+                  label="Full Name"
+                  value={formData.name}
+                  onChange={e => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="Enter full name"
+                  required
+                />
+
+                <Select 
+                  label="Primary Sport"
+                  value={formData.sport}
+                  onChange={e => setFormData({ ...formData, sport: e.target.value })}
+                  options={SPORT_OPTIONS}
+                  required
+                />
+
+                <Input 
+                  label="Playing Position / Specialization"
+                  value={formData.position}
+                  onChange={e => setFormData({ ...formData, position: e.target.value })}
+                  placeholder="e.g. Opening Batsman, Striker, Point Guard"
+                />
+
+                <Select 
+                  label="Age Category"
+                  value={formData.ageGroup}
+                  onChange={e => setFormData({ ...formData, ageGroup: e.target.value })}
+                  options={AGE_GROUP_OPTIONS}
+                  required
+                />
+
+                <Input 
+                  label="City"
+                  value={formData.city}
+                  onChange={e => setFormData({ ...formData, city: e.target.value })}
+                  placeholder="e.g. Chandigarh, Mumbai, London"
+                />
+
+                <Input 
+                  label="State / Province"
+                  value={formData.state}
+                  onChange={e => setFormData({ ...formData, state: e.target.value })}
+                  placeholder="e.g. Punjab, Maharashtra"
+                />
+              </div>
+
+              <div className="form-field-full">
+                <Input 
+                  label="Highlights Video Link (Optional External URL)"
+                  type="url"
+                  value={formData.videoUrl}
+                  onChange={e => setFormData({ ...formData, videoUrl: e.target.value })}
+                  placeholder="https://youtu.be/... or https://res.cloudinary.com/..."
+                />
+              </div>
+
+              <div className="form-field-full">
+                <label className="form-label">Athlete Bio & Sporting Achievements</label>
+                <textarea 
+                  className="form-textarea"
+                  rows={4}
+                  value={formData.bio}
+                  onChange={e => setFormData({ ...formData, bio: e.target.value })}
+                  placeholder="Describe your sporting background, tournaments played, team accomplishments, playing style, and academy training..."
+                />
+              </div>
+
+              <div className="form-actions-bar">
+                <Button 
+                  type="submit" 
+                  variant="primary" 
+                  disabled={saving}
+                >
+                  <Save size={16} />
+                  <span>{saving ? 'Saving...' : 'Save Profile Changes'}</span>
+                </Button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {/* ========================================================
+            TAB 3: SCOUT WATCHLIST
         ======================================================== */}
         {activeTab === 'scouts' && (
           <div className="showcase-card">
             <div className="showcase-card-header">
               <h3 className="card-heading">
-                <ShieldCheck size={20} color="var(--sport-color)" />
-                <span>ACADEMY SCOUTS TRACKING YOUR DOSSIER ({shortlistedScouts.length})</span>
+                <ShieldCheck size={20} />
+                <span>Scouts Watching Your Profile ({shortlistedScouts.length})</span>
               </h3>
+              <p className="card-subheading">Scouts from clubs, academies, and federations who have saved you to their watchlist.</p>
             </div>
 
             {shortlistedScouts.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '3.5rem 2rem', color: 'var(--gr-text3)' }}>
-                <ShieldCheck size={48} style={{ margin: '0 auto 1rem', opacity: 0.3 }} />
-                <p>No scouts have added you to their radar yet. Upload match reels and complete your telemetry to increase discovery index!</p>
+              <div className="empty-state-card">
+                <ShieldCheck size={48} className="empty-state-icon" />
+                <h4>No scouts tracking your profile yet</h4>
+                <p>Upload quality performance videos to the Talent Feed to increase discovery by professional scouts.</p>
+                <Button variant="primary" size="sm" onClick={() => setActiveTab('reels')}>
+                  <Film size={16} />
+                  <span>Publish Performance Video</span>
+                </Button>
               </div>
             ) : (
-              <div className="scouts-tracking-grid">
+              <div className="scouts-watchlist-grid">
                 {shortlistedScouts.map((scout, idx) => (
-                  <div key={idx} className="scout-track-card">
-                    <div className="scout-avatar-chip">
-                      {scout.name?.charAt(0).toUpperCase() || 'S'}
+                  <div key={idx} className="scout-card-item">
+                    <div className="scout-avatar">
+                      {scout.name ? scout.name.charAt(0).toUpperCase() : 'S'}
                     </div>
-                    <div style={{ flex: 1 }}>
-                      <h4 style={{ margin: 0, color: 'var(--gr-text)', fontSize: '0.95rem', fontWeight: 700 }}>
-                        {scout.name}
-                      </h4>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--gr-text3)' }}>
-                        {scout.organization || 'Senior Talent Scout'}
-                      </div>
+                    <div className="scout-info">
+                      <h4 className="scout-name">{scout.name}</h4>
+                      <p className="scout-org">{scout.organization || 'Talent Scout'}</p>
+                      {scout.city && <p className="scout-loc">{scout.city}{scout.state ? `, ${scout.state}` : ''}</p>}
                     </div>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => navigate('/messages')}
+                    >
+                      <MessageSquare size={14} />
+                      <span>Message</span>
+                    </Button>
                   </div>
                 ))}
               </div>

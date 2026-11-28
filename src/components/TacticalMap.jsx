@@ -33,8 +33,8 @@ export default function TacticalMap({ athletes }) {
   return (
     <div className="tactical-map-wrapper">
       <div className="map-hud-overlay">
-        <div className="hud-label">SATELLITE_LINK_ESTABLISHED</div>
-        <div className="hud-coords">SCANNING_GEOLOCATION...</div>
+        <div className="hud-label">Athletes Map</div>
+        <div className="hud-coords">Geographic Distribution</div>
       </div>
       
       <MapContainer 

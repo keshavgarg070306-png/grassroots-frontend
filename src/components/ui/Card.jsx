@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import { motion } from "framer-motion";
 import { cn } from "../../lib/utils";
 import { cardHoverVariants } from "../../motion/variants";
@@ -10,30 +10,22 @@ import { cardHoverVariants } from "../../motion/variants";
  */
 const variantClasses = {
   default:
-    "bg-card text-card-foreground border border-border shadow-sm",
-  glass:
-    "bg-[var(--gr-glass-bg)] text-card-foreground backdrop-blur-xl border border-[var(--gr-glass-border)] shadow-lg",
-  glow:
-    "bg-card text-card-foreground border border-primary/35 shadow-[0_0_24px_var(--gr-accent-dim)]",
+    "bg-card text-card-foreground border border-border",
+  well:
+    "bg-card text-card-foreground border-t-2 border-t-foreground/40 border-x border-b border-border",
   outline:
-    "bg-transparent text-card-foreground border border-border hover:border-primary/50",
+    "bg-transparent text-card-foreground border border-border",
 };
 
-export function Card({ children, variant = "default", hover = true, className, onClick, ...props }) {
-  const Component = hover ? motion.div : "div";
-  const motionProps = hover
-    ? { variants: cardHoverVariants, initial: "rest", whileHover: "hover" }
-    : {};
-
+export function Card({ children, variant = "default", hover = false, className, onClick, ...props }) {
   return (
-    <Component
-      className={cn("rounded-xl p-6 relative overflow-hidden transition-all duration-200", variantClasses[variant], className)}
+    <div
+      className={cn("rounded-[4px] p-6 relative overflow-hidden transition-colors duration-150", variantClasses[variant] ?? variantClasses.default, className)}
       onClick={onClick}
-      {...motionProps}
       {...props}
     >
       {children}
-    </Component>
+    </div>
   );
 }
 
