@@ -155,8 +155,17 @@ export default function AIAnalysis() {
       setScanPhase('complete');
       setAnalysisResult(result);
 
-      // Add concise, directly targeted AI response to chat
-      const aiResponseText = result.detailedAnalysis || result.aiCoachCritique;
+      // Combine direct coach critique with detailed biomechanical breakdown
+      let aiResponseText = '';
+      if (result.aiCoachCritique) {
+        aiResponseText += `> 💬 **Coaching Verdict:**\n> ${result.aiCoachCritique}\n\n`;
+      }
+      if (result.detailedAnalysis) {
+        aiResponseText += result.detailedAnalysis;
+      }
+      if (!aiResponseText) {
+        aiResponseText = "Visual analysis complete based on video telemetry.";
+      }
 
       const aiMsg = {
         id: Date.now() + 1,
