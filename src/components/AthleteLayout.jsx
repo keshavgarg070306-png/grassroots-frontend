@@ -11,7 +11,6 @@ import './AthleteLayout.css';
 
 import CommandPalette from './CommandPalette';
 import SystemPulse from './SystemPulse';
-import CopilotDrawer from './CopilotDrawer';
 import ThemeToggle from './ThemeToggle';
 
 export function formatDisplayName(rawName) {
@@ -36,7 +35,6 @@ export default function AthleteLayout({ children }) {
 
   const { notifications, unreadCount, wsStatus, markAsRead } = useNotifications();
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
-  const [isCopilotOpen, setIsCopilotOpen] = useState(false);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -59,7 +57,6 @@ export default function AthleteLayout({ children }) {
     { name: 'Dashboard', path: '/athlete/dashboard', icon: <LayoutDashboard size={18} /> },
     { name: 'My Showcase', path: '/athlete/profile', icon: <User size={18} /> },
     { name: 'Talent Feed', path: '/athlete/performance', icon: <Flame size={18} /> },
-    { name: 'AI Coach', path: '/athlete/coach', icon: <MessageSquare size={18} /> },
     { name: 'Scout Network', path: '/athlete/scout-network', icon: <Shield size={18} /> },
     { name: 'Settings', path: '/athlete/settings', icon: <Settings size={18} /> },
   ];
@@ -67,7 +64,6 @@ export default function AthleteLayout({ children }) {
   return (
     <div className="athlete-os-shell theme-athlete">
       <CommandPalette isOpen={isPaletteOpen} onClose={() => setIsPaletteOpen(false)} />
-      <CopilotDrawer isOpen={isCopilotOpen} onClose={() => setIsCopilotOpen(false)} />
 
       {/* --- Sidebar --- */}
       <aside className="athlete-os-sidebar">
@@ -94,34 +90,6 @@ export default function AthleteLayout({ children }) {
             </Link>
           ))}
         </nav>
-
-        <div style={{ padding: '1rem 0' }}>
-          <button 
-            type="button"
-            onClick={() => setIsCopilotOpen(true)}
-            style={{
-              width: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.5rem',
-              padding: '0.75rem',
-              background: 'var(--gr-badge-bg)',
-              border: '1px solid var(--gr-badge-border)',
-              borderRadius: '12px',
-              color: 'var(--gr-green)',
-              fontFamily: 'Rajdhani',
-              fontWeight: 700,
-              fontSize: '0.85rem',
-              cursor: 'pointer',
-              letterSpacing: '1px',
-              transition: 'all 0.2s ease'
-            }}
-          >
-            <Sparkles size={16} />
-            <span>AI COPILOT</span>
-          </button>
-        </div>
 
         <button className="sidebar-logout" onClick={logout}>
           <LogOut size={16} />

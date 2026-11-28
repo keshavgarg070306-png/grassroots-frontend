@@ -8,7 +8,7 @@ import {
   Trash2, Heart, Download, User, CheckCircle2, Sparkles, Eye, Share2, Compass, Cpu, Check, Flame
 } from 'lucide-react';
 import AthleteLayout from '../components/AthleteLayout';
-import { athleteService, uploadService, reelService, scoutService, videoAnalysisService } from '../services/api';
+import { athleteService, uploadService, reelService, scoutService } from '../services/api';
 import { SPORTS_CONFIG } from '../config/SportsConfig';
 import VideoPlayer from '../components/VideoPlayer';
 import Chart from 'react-apexcharts';

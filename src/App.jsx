@@ -23,7 +23,6 @@ const ScoutDashboard = lazy(() => import("./pages/ScoutDashboard"));
 const Prospects = lazy(() => import("./pages/Prospects"));
 const AthleteDetail = lazy(() => import("./pages/AthleteDetail"));
 const RadarStats = lazy(() => import("./pages/RadarStats"));
-const AICoach = lazy(() => import("./pages/AICoach"));
 
 // DEV-ONLY: design system catalog — eliminated from production bundles
 const DesignSystemCatalog = import.meta.env.DEV
@@ -106,7 +105,7 @@ export default function App() {
                   <Route path="/athlete/settings" element={<ProtectedRoute role="ATHLETE"><PageTransition><Settings /></PageTransition></ProtectedRoute>} />
                   <Route path="/athlete/performance" element={<ProtectedRoute role="ATHLETE"><PageTransition><TalentFeed /></PageTransition></ProtectedRoute>} />
                   <Route path="/athlete/feed" element={<ProtectedRoute role="ATHLETE"><PageTransition><TalentFeed /></PageTransition></ProtectedRoute>} />
-                  <Route path="/athlete/coach" element={<ProtectedRoute role="ATHLETE"><PageTransition><AICoach /></PageTransition></ProtectedRoute>} />
+                  <Route path="/athlete/coach" element={<Navigate to="/athlete/feed" replace />} />
 
                   {/* Scout Operations Ecosystem */}
                   <Route path="/scout/dashboard" element={<ProtectedRoute role="SCOUT"><PageTransition><ScoutDashboard /></PageTransition></ProtectedRoute>} />

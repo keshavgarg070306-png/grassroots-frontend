@@ -10,7 +10,6 @@ import {
 import './ScoutLayout.css';
 
 import SystemPulse from './SystemPulse';
-import CopilotDrawer from './CopilotDrawer';
 import ThemeToggle from './ThemeToggle';
 
 export default function ScoutLayout({ children }) {
@@ -18,7 +17,6 @@ export default function ScoutLayout({ children }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [cursorPos, setCursorPos] = useState({ x: 0, y: 0 });
-  const [isCopilotOpen, setIsCopilotOpen] = useState(false);
 
   const { notifications, unreadCount, wsStatus, markAsRead } = useNotifications();
 
@@ -42,7 +40,6 @@ export default function ScoutLayout({ children }) {
 
   return (
     <div className="scout-platform-shell theme-scout">
-      <CopilotDrawer isOpen={isCopilotOpen} onClose={() => setIsCopilotOpen(false)} />
       
       <div 
         className="glow-cursor" 
@@ -76,30 +73,6 @@ export default function ScoutLayout({ children }) {
         <div className="navbar-actions">
           {/* Theme Toggle */}
           <ThemeToggle />
-
-          {/* AI Copilot Launch Button */}
-          <button 
-            type="button"
-            onClick={() => setIsCopilotOpen(true)}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              padding: '0.45rem 0.9rem',
-              background: 'var(--gr-badge-bg)',
-              border: '1px solid var(--gr-badge-border)',
-              borderRadius: '10px',
-              color: 'var(--gr-green)',
-              fontFamily: 'Rajdhani',
-              fontWeight: 700,
-              fontSize: '0.8rem',
-              letterSpacing: '1px',
-              cursor: 'pointer'
-            }}
-          >
-            <Sparkles size={14} />
-            <span>AI COPILOT</span>
-          </button>
 
           {/* WebSocket Status Indicator */}
           <div style={{ 

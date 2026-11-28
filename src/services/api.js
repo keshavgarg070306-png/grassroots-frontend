@@ -80,10 +80,6 @@ export const uploadService = {
   },
 };
 
-export const videoAnalysisService = {
-  analyzeVideo: (data) => api.post('/api/ai/analyze-video', data),
-};
-
 export const scoutService = {
   getMyProfile: () => api.get('/api/scouts/me'),
   updateProfile: (data) => api.post('/api/scouts/profile', data),
@@ -99,11 +95,6 @@ export const scoutService = {
 
 export const userService = {
   getPublicProfile: (username) => api.get(`/api/users/profile/${username}`),
-};
-
-export const copilotService = {
-  query: (query, conversationHistory = []) => 
-    api.post('/api/copilot/query', { query, conversationHistory }),
 };
 
 export const reelService = {
