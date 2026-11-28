@@ -24,6 +24,7 @@ export default function VideoReel({ data }) {
   const [trialDate, setTrialDate] = useState('');
   const [sending, setSending] = useState(false);
   const [messageSent, setMessageSent] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const videoRef = useRef(null);
   const containerRef = useRef(null);
@@ -118,7 +119,9 @@ export default function VideoReel({ data }) {
   };
 
   const handleViewAthlete = () => {
-    if (data.athleteId) {
+    if (data.athleteUsername) {
+      navigate(`/profile/${data.athleteUsername}`);
+    } else if (data.athleteId) {
       if (isScout) {
         navigate(`/scout/athlete/${data.athleteId}`);
       } else {
@@ -127,36 +130,57 @@ export default function VideoReel({ data }) {
     }
   };
 
-  return (
-    <div className="video-reel" ref={containerRef}>
-      <video
-        ref={videoRef}
-        src={data.videoUrl}
-        className="reel-video"
-        loop
-        muted={isMuted}
-        playsInline
-        onClick={() => {
-          if (isPlaying) {
-            videoRef.current?.pause();
-            setIsPlaying(false);
-          } else {
-            videoRef.current?.play().then(() => setIsPlaying(true)).catch(() => {});
-          }
-        }}
-      />
+  const handleShare = (e) => {
+    e.stopPropagation();
+    const shareUrl = `${window.location.origin}/athlete/feed#post-${data.id}`;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(shareUrl);
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
-      {/* Mute / Unmute Floating Control */}
-      <button 
-        className="reel-sound-toggle"
-        onClick={(e) => {
-          e.stopPropagation();
-          setIsMuted(!isMuted);
-        }}
-        aria-label="Toggle Sound"
-      >
-        {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
-      </button>
+  return (
+    <div className="video-reel" ref={containerRef} id={`post-${data.id}`}>
+      {data.mediaType === 'PHOTO' ? (
+        <img
+          src={data.videoUrl}
+          alt={data.description || 'Performance post'}
+          className="reel-video"
+          style={{ objectFit: 'contain', background: '#0a0a0a' }}
+        />
+      ) : (
+        <video
+          ref={videoRef}
+          src={data.videoUrl}
+          className="reel-video"
+          loop
+          muted={isMuted}
+          playsInline
+          onClick={() => {
+            if (isPlaying) {
+              videoRef.current?.pause();
+              setIsPlaying(false);
+            } else {
+              videoRef.current?.play().then(() => setIsPlaying(true)).catch(() => {});
+            }
+          }}
+        />
+      )}
+
+      {/* Mute / Unmute Floating Control (Video only) */}
+      {data.mediaType !== 'PHOTO' && (
+        <button 
+          className="reel-sound-toggle"
+          onClick={(e) => {
+            e.stopPropagation();
+            setIsMuted(!isMuted);
+          }}
+          aria-label="Toggle Sound"
+        >
+          {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+        </button>
+      )}
 
       {/* Right Side Social Actions (Instagram-Style) */}
       <div className="reel-actions">
@@ -189,6 +213,12 @@ export default function VideoReel({ data }) {
           <span>Profile</span>
         </button>
 
+        {/* Share */}
+        <button className="action-btn" onClick={handleShare} title="Share Post">
+          <Share2 size={24} color={copied ? "var(--gr-green)" : "white"} />
+          <span>{copied ? 'Copied' : 'Share'}</span>
+        </button>
+
       </div>
 
       {/* Bottom Athlete Bio & Information Card */}
@@ -204,6 +234,11 @@ export default function VideoReel({ data }) {
           <div onClick={handleViewAthlete} style={{ cursor: 'pointer' }}>
             <div className="athlete-name" style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
               <span>{data.athleteName || 'Verified Athlete'}</span>
+              {data.athleteUsername && (
+                <span style={{ fontSize: '0.75rem', opacity: 0.75, fontWeight: 500 }}>
+                  @{data.athleteUsername}
+                </span>
+              )}
               <ShieldCheck size={14} color="var(--gr-green)" />
             </div>
             <div className="athlete-pos">

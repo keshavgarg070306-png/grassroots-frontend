@@ -78,6 +78,18 @@ export const uploadService = {
       },
     });
   },
+  createPost: (file, description, mediaType = 'VIDEO', location = '') => {
+    const formData = new FormData();
+    formData.append('file', file);
+    if (description) formData.append('description', description);
+    formData.append('mediaType', mediaType);
+    if (location) formData.append('location', location);
+    return api.post('/api/upload/post', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+  },
 };
 
 export const scoutService = {
@@ -99,7 +111,9 @@ export const userService = {
 
 export const reelService = {
   getReels: () => api.get('/api/reels'),
+  getAthletePosts: (athleteId) => api.get(`/api/reels/athlete/${athleteId}`),
   likeReel: (id) => api.post(`/api/reels/${id}/like`),
+  deleteReel: (id) => api.delete(`/api/reels/${id}`),
 };
 
 export const notificationService = {
