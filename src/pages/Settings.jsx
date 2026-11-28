@@ -6,6 +6,7 @@ import ScoutLayout from '../components/ScoutLayout';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/axios';
 import './AthleteDashboard.css';
+import './Settings.css';
 
 export default function Settings() {
   const { user } = useAuth();
@@ -85,7 +86,7 @@ export default function Settings() {
                 </div>
                 <button 
                   type="submit" 
-                  className="os-btn-primary" 
+                  className="settings-btn" 
                   disabled={loading}
                   style={{ background: user?.role === 'SCOUT' ? 'var(--sc-blue)' : 'var(--gr-green)' }}
                 >
