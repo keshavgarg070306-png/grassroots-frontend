@@ -2,10 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { 
   ArrowLeft, MapPin, Trophy, Video, Bookmark, 
-  Info, ShieldCheck, AlertCircle, RefreshCw, Download, MessageSquare, User
+  Info, ShieldCheck, AlertCircle, RefreshCw, Download, MessageSquare, User,
+  UserPlus, Clock, CheckCheck, X
 } from 'lucide-react';
 import ScoutLayout from '../components/ScoutLayout';
 import VideoPlayer from '../components/VideoPlayer';
+import ConnectModal from '../components/ConnectModal';
 import { athleteService, scoutService, connectionService } from '../services/api';
 import { Button, Badge, Card } from '../components/ui';
 
@@ -18,6 +20,9 @@ export default function AthleteDetail() {
   const [shortlisting, setShortlisting] = useState(false);
   const [isShortlisted, setIsShortlisted] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [connection, setConnection] = useState(null);
+  const [connectModalOpen, setConnectModalOpen] = useState(false);
+  const [cancellingConnection, setCancellingConnection] = useState(false);
 
   const fetchAthleteAndShortlistStatus = async () => {
     try {
@@ -27,13 +32,35 @@ export default function AthleteDetail() {
       const { data } = await athleteService.getPublicProfile(id);
       setAthlete(data);
 
-      const { data: shortlist } = await scoutService.getShortlist();
-      setIsShortlisted(shortlist.some(item => item.athleteId === parseInt(id, 10)));
+      const [shortRes, connRes] = await Promise.allSettled([
+        scoutService.getShortlist(),
+        data?.userId ? connectionService.getConnectionWithUser(data.userId) : Promise.resolve({ data: null })
+      ]);
+
+      if (shortRes.status === 'fulfilled') {
+        setIsShortlisted((shortRes.value.data || []).some(item => item.athleteId === parseInt(id, 10)));
+      }
+      if (connRes.status === 'fulfilled') {
+        setConnection(connRes.value.data || null);
+      }
     } catch (err) {
       setError("Unable to load athlete profile. Please try again.");
       console.error(err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleWithdrawConnection = async () => {
+    if (!connection?.id || cancellingConnection) return;
+    setCancellingConnection(true);
+    try {
+      await connectionService.cancelRequest(connection.id);
+      setConnection(null);
+    } catch (err) {
+      alert(err.response?.data?.message || 'Unable to withdraw pending connection request.');
+    } finally {
+      setCancellingConnection(false);
     }
   };
 
@@ -256,12 +283,64 @@ export default function AthleteDetail() {
                   Scouting Actions
                 </h3>
                 <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--color-ink-muted)', lineHeight: 1.4 }}>
-                  Add this athlete to your watchlist to monitor development or export their profile.
+                  Connect with this athlete to unlock direct messaging, or add them to your watchlist.
                 </p>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                  {connection?.status === 'ACCEPTED' ? (
+                    <Button
+                      variant="primary"
+                      size="md"
+                      onClick={() => navigate(connection.conversationId ? `/scout/messages?conversationId=${connection.conversationId}` : '/scout/messages')}
+                      style={{ width: '100%' }}
+                    >
+                      <MessageSquare size={16} />
+                      <span>Message {athlete.name?.split(' ')[0] || 'Athlete'}</span>
+                    </Button>
+                  ) : connection?.status === 'PENDING' ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                      <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '0.45rem',
+                        padding: '0.65rem 0.9rem',
+                        borderRadius: 'var(--radius-base, 4px)',
+                        background: 'rgba(234, 179, 8, 0.12)',
+                        border: '1px solid rgba(234, 179, 8, 0.35)',
+                        color: '#eab308',
+                        fontSize: '0.82rem',
+                        fontWeight: 700,
+                        textTransform: 'uppercase'
+                      }}>
+                        <Clock size={15} />
+                        <span>Connection Request Pending</span>
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={handleWithdrawConnection}
+                        disabled={cancellingConnection}
+                        style={{ width: '100%' }}
+                      >
+                        <X size={14} />
+                        <span>{cancellingConnection ? 'Withdrawing...' : 'Withdraw Request'}</span>
+                      </Button>
+                    </div>
+                  ) : (
+                    <Button
+                      variant="primary"
+                      size="md"
+                      onClick={() => setConnectModalOpen(true)}
+                      style={{ width: '100%' }}
+                    >
+                      <UserPlus size={16} />
+                      <span>Connect to Message</span>
+                    </Button>
+                  )}
+
                   <Button 
-                    variant={isShortlisted ? "primary" : "outline"}
+                    variant={isShortlisted ? "secondary" : "outline"}
                     size="md"
                     onClick={handleToggleShortlist} 
                     disabled={shortlisting}
@@ -313,6 +392,13 @@ export default function AthleteDetail() {
         ) : null}
 
       </div>
+
+      <ConnectModal
+        isOpen={connectModalOpen}
+        target={athlete ? { userId: athlete.userId, name: athlete.name, sport: athlete.sport } : null}
+        onClose={() => setConnectModalOpen(false)}
+        onSuccess={(createdConn) => setConnection(createdConn)}
+      />
     </ScoutLayout>
   );
 }

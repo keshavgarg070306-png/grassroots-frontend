@@ -27,7 +27,9 @@ export default function Login() {
       else if (role === 'SCOUT') navigate('/scout/dashboard');
       else navigate('/feed');
     } catch (err) {
-      const errorMsg = err.response?.data?.error || err.response?.data?.message || 'Invalid email or password. Please verify credentials.';
+      const errorMsg = !err.response
+        ? 'Cannot reach server on localhost:8080. Please check that the backend is running.'
+        : (err.response?.data?.message || err.response?.data?.error || 'Invalid email or password. Please verify credentials.');
       setError(errorMsg);
     } finally {
       setLoading(false);

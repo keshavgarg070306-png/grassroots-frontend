@@ -89,7 +89,10 @@ export default function ScoutLayout({ children }) {
                         className={`notif-entry ${n.isRead ? 'read' : 'unread'}`}
                         onClick={() => {
                           markAsRead(n.id);
-                          if (n.link) navigate(n.link);
+                          setNotifOpen(false);
+                          if (n.link) {
+                            navigate(n.link.startsWith('/messages') ? `/scout${n.link}` : n.link);
+                          }
                         }}
                       >
                         <p className="notif-title">{n.title}</p>

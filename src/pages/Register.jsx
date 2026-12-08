@@ -13,6 +13,7 @@ export default function Register() {
     email: '', 
     password: '', 
     role: 'ATHLETE',
+    scoutSecret: '',
     sport: 'Cricket',
     ageGroup: 'U19',
     city: '',
@@ -45,7 +46,9 @@ export default function Register() {
       else navigate('/feed');
     } catch (err) {
       console.error('Registration error:', err);
-      const msg = err.response?.data?.error || err.response?.data?.message || 'Registration failed. Please check your details.';
+      const msg = !err.response
+        ? 'Cannot reach server on localhost:8080. Please check that the backend is running.'
+        : (err.response?.data?.message || err.response?.data?.error || 'Registration failed. Please check your details.');
       setError(msg);
     } finally {
       setLoading(false);
@@ -142,6 +145,42 @@ export default function Register() {
               </button>
             </div>
           </div>
+
+          {/* Scout Authorization Key (Required by backend for SCOUT role) */}
+          {form.role === 'SCOUT' && (
+            <div className="auth-field">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
+                <label className="auth-label" style={{ margin: 0 }}>Scout Authorization Key</label>
+                <button
+                  type="button"
+                  onClick={() => setForm({ ...form, scoutSecret: 'GRASSROOTS_SCOUT_KEY_2026' })}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    color: 'var(--gr-green, #c6ff3d)',
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    textDecoration: 'underline',
+                    padding: 0
+                  }}
+                >
+                  Use Dev Key
+                </button>
+              </div>
+              <div className="auth-input-container">
+                <input
+                  type="text"
+                  className="auth-input"
+                  placeholder="Enter scout authorization key (e.g. GRASSROOTS_SCOUT_KEY_2026)"
+                  value={form.scoutSecret}
+                  onChange={e => setForm({ ...form, scoutSecret: e.target.value })}
+                  required
+                />
+                <Shield size={18} className="input-icon" />
+              </div>
+            </div>
+          )}
 
           {/* Athlete Discipline & Bracket */}
           {form.role === 'ATHLETE' && (

@@ -179,13 +179,12 @@ export default function TalentFeed() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [currentReelIndex, filteredReels.length, viewMode]);
 
-  // Reset index when filter changes
-  useEffect(() => {
+  const resetReelPosition = () => {
     setCurrentReelIndex(0);
     if (viewportRef.current) {
       viewportRef.current.scrollTop = 0;
     }
-  }, [activeFilter, searchQuery]);
+  };
 
   const handleDeletePost = async (reelId) => {
     if (!window.confirm("Are you sure you want to delete this performance post?")) return;
@@ -242,13 +241,19 @@ export default function TalentFeed() {
                   className="feed-search-input"
                   placeholder="Search athletes, drills…"
                   value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
+                  onChange={e => {
+                    setSearchQuery(e.target.value);
+                    resetReelPosition();
+                  }}
                 />
                 {searchQuery && (
                   <button 
                     type="button" 
                     className="feed-search-clear" 
-                    onClick={() => setSearchQuery('')}
+                    onClick={() => {
+                      setSearchQuery('');
+                      resetReelPosition();
+                    }}
                     aria-label="Clear search"
                   >
                     ✕
@@ -280,7 +285,10 @@ export default function TalentFeed() {
                     key={sport}
                     type="button"
                     className={`sport-pill-button ${isActive ? 'active' : ''}`}
-                    onClick={() => setActiveFilter(sport)}
+                    onClick={() => {
+                      setActiveFilter(sport);
+                      resetReelPosition();
+                    }}
                   >
                     {sport}
                   </button>

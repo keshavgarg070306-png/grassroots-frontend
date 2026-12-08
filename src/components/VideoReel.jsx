@@ -3,10 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { 
   Heart, Bookmark, MessageSquare, 
   Share2, Volume2, VolumeX, User, Send, Check, MapPin, X,
-  Play, Pause, Flame, ShieldCheck
+  Play, Pause, Flame, ShieldCheck, UserPlus
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { reelService, scoutService, trialService } from '../services/api';
+import { reelService, scoutService, trialService, connectionService } from '../services/api';
 import { Button, Badge, Input } from './ui';
 import ReelComments from './ReelComments';
 import './VideoReel.css';
@@ -24,12 +24,13 @@ export default function VideoReel({ data, onDelete, isActive = false }) {
   const [showComments, setShowComments] = useState(false);
   const [shortlisted, setShortlisted] = useState(false);
   const [showConnectModal, setShowConnectModal] = useState(false);
-  const [messageType, setMessageType] = useState('TRIAL_INVITE');
+  const [messageType, setMessageType] = useState('CONNECTION_REQUEST');
   const [messageText, setMessageText] = useState('');
   const [trialCity, setTrialCity] = useState('');
   const [trialDate, setTrialDate] = useState('');
   const [sending, setSending] = useState(false);
   const [messageSent, setMessageSent] = useState(false);
+  const [connectError, setConnectError] = useState(null);
   const [copied, setCopied] = useState(false);
 
   const videoRef = useRef(null);
@@ -107,8 +108,15 @@ export default function VideoReel({ data, onDelete, isActive = false }) {
     if (!messageText.trim()) return;
 
     setSending(true);
+    setConnectError(null);
     try {
-      if (data.athleteId && trialService.createTrial) {
+      if (messageType === 'CONNECTION_REQUEST') {
+        if (!data.athleteUserId) {
+          setConnectError('Connection requests are available on registered athlete profiles.');
+          return;
+        }
+        await connectionService.sendRequest(data.athleteUserId, messageText.trim());
+      } else if (data.athleteId && trialService.createTrial) {
         await trialService.createTrial({
           athleteId: data.athleteId,
           trialType: messageType,
@@ -124,14 +132,9 @@ export default function VideoReel({ data, onDelete, isActive = false }) {
         setMessageText('');
         setTrialCity('');
         setTrialDate('');
-      }, 1800);
+      }, 1500);
     } catch (err) {
-      setMessageSent(true);
-      setTimeout(() => {
-        setMessageSent(false);
-        setShowConnectModal(false);
-        setMessageText('');
-      }, 1800);
+      setConnectError(err.response?.data?.message || err.response?.data?.error || 'Could not submit request.');
     } finally {
       setSending(false);
     }
@@ -281,17 +284,20 @@ export default function VideoReel({ data, onDelete, isActive = false }) {
           </button>
         )}
 
-        {/* Scout Trial Invite Button */}
+        {/* Scout Connect / Trial Action */}
         {isScout && (
           <button 
             type="button"
             className="reel-action-button trial-action" 
-            onClick={() => setShowConnectModal(true)} 
-            title="Invite to Trial"
-            aria-label="Trial"
+            onClick={() => {
+              setConnectError(null);
+              setShowConnectModal(true);
+            }} 
+            title="Connect or Invite to Trial"
+            aria-label="Connect"
           >
-            <Send size={20} color="#ffffff" />
-            <span>Trial</span>
+            <UserPlus size={20} color="#ffffff" />
+            <span>Connect</span>
           </button>
         )}
 
@@ -406,20 +412,32 @@ export default function VideoReel({ data, onDelete, isActive = false }) {
               </div>
             ) : (
               <form onSubmit={handleSendConnect} className="modal-form">
+                {connectError && (
+                  <div style={{
+                    padding: '0.6rem 0.85rem',
+                    borderRadius: '4px',
+                    background: 'rgba(239, 68, 68, 0.14)',
+                    border: '1px solid rgba(239, 68, 68, 0.35)',
+                    color: '#ef4444',
+                    fontSize: '0.8rem'
+                  }}>
+                    {connectError}
+                  </div>
+                )}
                 <div className="type-toggle-group">
                   <button
                     type="button"
-                    className={`type-toggle-btn ${messageType === 'TRIAL_INVITE' ? 'active' : ''}`}
-                    onClick={() => setMessageType('TRIAL_INVITE')}
+                    className={`type-toggle-btn ${messageType === 'CONNECTION_REQUEST' ? 'active' : ''}`}
+                    onClick={() => { setMessageType('CONNECTION_REQUEST'); setConnectError(null); }}
                   >
-                    Trial Invitation
+                    Connect to Chat
                   </button>
                   <button
                     type="button"
-                    className={`type-toggle-btn ${messageType === 'GENERAL_INQUIRY' ? 'active' : ''}`}
-                    onClick={() => setMessageType('GENERAL_INQUIRY')}
+                    className={`type-toggle-btn ${messageType === 'TRIAL_INVITE' ? 'active' : ''}`}
+                    onClick={() => { setMessageType('TRIAL_INVITE'); setConnectError(null); }}
                   >
-                    Direct Inquiry
+                    Trial Invitation
                   </button>
                 </div>
 

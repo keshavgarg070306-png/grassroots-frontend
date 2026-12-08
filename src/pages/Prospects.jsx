@@ -307,14 +307,34 @@ export default function Prospects() {
                         variant="primary"
                         size="sm"
                         style={{ width: '100%' }}
-                        onClick={() => navigate(`/messages?conversationId=${c.conversationId}`)}
+                        onClick={() => navigate(`/scout/messages?conversationId=${c.conversationId}`)}
                       >
                         <MessageSquare size={14} />
                         <span>Direct Message</span>
                       </Button>
+                    ) : c.status === 'PENDING' ? (
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+                        <span style={{ fontSize: '0.8rem', color: 'var(--color-ink-muted)', fontStyle: 'italic' }}>
+                          Awaiting athlete acceptance
+                        </span>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={async () => {
+                            try {
+                              await connectionService.cancelRequest(c.id);
+                              setConnections(prev => prev.filter(item => item.id !== c.id));
+                            } catch (err) {
+                              alert(err.response?.data?.message || 'Failed to withdraw request.');
+                            }
+                          }}
+                        >
+                          <span>Withdraw</span>
+                        </Button>
+                      </div>
                     ) : (
                       <span style={{ fontSize: '0.8rem', color: 'var(--color-ink-muted)', fontStyle: 'italic' }}>
-                        {c.status === 'PENDING' ? 'Awaiting athlete acceptance' : 'Connection closed'}
+                        Connection closed
                       </span>
                     )}
                   </div>

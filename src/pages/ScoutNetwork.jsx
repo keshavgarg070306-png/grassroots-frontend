@@ -6,19 +6,21 @@ import {
 } from 'lucide-react';
 import AthleteLayout from '../components/AthleteLayout';
 import { connectionService, scoutService } from '../services/api';
+import { useNotifications } from '../context/NotificationContext';
 import { Button, Badge } from '../components/ui';
 
 export default function ScoutNetwork() {
   const navigate = useNavigate();
+  const { notifications } = useNotifications();
   const [connections, setConnections] = useState([]);
   const [shortlists, setShortlists] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('requests'); // 'requests' | 'connected' | 'watchlists'
   const [actionLoading, setActionLoading] = useState(null);
 
-  const fetchData = async () => {
+  const fetchData = async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       const [connRes, shortRes] = await Promise.allSettled([
         connectionService.getMyConnections(),
         scoutService.getScoutsWhoShortlisted()
@@ -33,7 +35,7 @@ export default function ScoutNetwork() {
     } catch (err) {
       console.error('Failed to load scout network data:', err);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
@@ -41,13 +43,20 @@ export default function ScoutNetwork() {
     fetchData();
   }, []);
 
+  // Refresh live when a new connection request notification arrives over WebSocket
+  useEffect(() => {
+    if (notifications.length > 0) {
+      fetchData(true);
+    }
+  }, [notifications.length]);
+
   const handleRespond = async (connectionId, action) => {
     try {
       setActionLoading(connectionId);
       const { data } = await connectionService.respond(connectionId, action);
       setConnections(prev => prev.map(c => c.id === connectionId ? data : c));
       if (action === 'ACCEPT' && data.conversationId) {
-        navigate(`/messages?conversationId=${data.conversationId}`);
+        navigate(`/athlete/messages?conversationId=${data.conversationId}`);
       }
     } catch (err) {
       alert(err.response?.data?.message || 'Failed to update connection.');
@@ -340,7 +349,7 @@ export default function ScoutNetwork() {
                             variant="primary"
                             size="sm"
                             style={{ width: '100%' }}
-                            onClick={() => navigate(`/messages?conversationId=${c.conversationId}`)}
+                            onClick={() => navigate(`/athlete/messages?conversationId=${c.conversationId}`)}
                           >
                             <MessageSquare size={14} />
                             <span>Open Conversation</span>
@@ -350,7 +359,7 @@ export default function ScoutNetwork() {
                             variant="outline"
                             size="sm"
                             style={{ width: '100%' }}
-                            onClick={() => navigate('/messages')}
+                            onClick={() => navigate('/athlete/messages')}
                           >
                             <MessageSquare size={14} />
                             <span>Go to Messages</span>

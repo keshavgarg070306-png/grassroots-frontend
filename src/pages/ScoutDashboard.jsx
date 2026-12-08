@@ -5,9 +5,10 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {
   Search, Filter, MapPin, Trophy, Bookmark, 
-  User, Check, UserPlus, UserCheck, MessageSquare, Send, RefreshCw, AlertCircle
+  User, Check, UserPlus, UserCheck, MessageSquare, Send, RefreshCw, AlertCircle, Clock
 } from 'lucide-react';
 import ScoutLayout from '../components/ScoutLayout';
+import ConnectModal from '../components/ConnectModal';
 import { scoutService, connectionService, userService } from '../services/api';
 import { Button, Badge, Input, Select } from '../components/ui';
 import './ScoutDashboard.css';
@@ -51,7 +52,8 @@ export default function ScoutDashboard() {
   const [mapPins, setMapPins] = useState([]);
   const [athletes, setAthletes] = useState([]);
   const [shortlistedIds, setShortlistedIds] = useState(new Set());
-  const [connectedIds, setConnectedIds] = useState(new Set());
+  const [connectionsByUserId, setConnectionsByUserId] = useState({});
+  const [connectTarget, setConnectTarget] = useState(null);
 
   const [filters, setFilters] = useState({
     sport: '',
@@ -81,7 +83,11 @@ export default function ScoutDashboard() {
         setShortlistedIds(new Set((listRes.value.data || []).map(item => item.athleteId)));
       }
       if (connRes.status === 'fulfilled') {
-        setConnectedIds(new Set((connRes.value.data || []).map(c => c.athleteId)));
+        const map = {};
+        (connRes.value.data || []).forEach(c => {
+          if (c.athleteId) map[c.athleteId] = c;
+        });
+        setConnectionsByUserId(map);
       }
 
       await handleSearch();
@@ -266,6 +272,8 @@ export default function ScoutDashboard() {
             <div className="scout-athlete-feed">
               {athletes.map((athlete) => {
                 const isShortlisted = shortlistedIds.has(athlete.id);
+                const conn = connectionsByUserId[athlete.userId];
+                const connStatus = conn?.status;
                 return (
                   <div key={athlete.id} className="scout-prospect-card">
                     <div className="prospect-card-top">
@@ -299,13 +307,47 @@ export default function ScoutDashboard() {
                     </div>
 
                     <div className="prospect-actions-row">
+                      {connStatus === 'ACCEPTED' ? (
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          onClick={() => navigate(conn.conversationId ? `/scout/messages?conversationId=${conn.conversationId}` : '/scout/messages')}
+                        >
+                          <MessageSquare size={14} />
+                          <span>Message</span>
+                        </Button>
+                      ) : connStatus === 'PENDING' ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled
+                          title="Waiting for athlete to accept your connection request"
+                        >
+                          <Clock size={14} />
+                          <span>Pending</span>
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          onClick={() => setConnectTarget({
+                            userId: athlete.userId,
+                            name: athlete.name,
+                            sport: athlete.sport,
+                          })}
+                        >
+                          <UserPlus size={14} />
+                          <span>Connect</span>
+                        </Button>
+                      )}
+
                       <Button
                         variant={isShortlisted ? "primary" : "outline"}
                         size="sm"
                         onClick={() => handleToggleShortlist(athlete.id)}
                       >
                         <Bookmark size={14} fill={isShortlisted ? "currentColor" : "none"} />
-                        <span>{isShortlisted ? 'Watchlisted' : 'Add to Watchlist'}</span>
+                        <span>{isShortlisted ? 'Watchlisted' : 'Watchlist'}</span>
                       </Button>
 
                       <Button
@@ -325,6 +367,20 @@ export default function ScoutDashboard() {
 
         </aside>
       </div>
+
+      <ConnectModal
+        isOpen={!!connectTarget}
+        target={connectTarget}
+        onClose={() => setConnectTarget(null)}
+        onSuccess={(createdConn) => {
+          if (createdConn?.athleteId) {
+            setConnectionsByUserId(prev => ({
+              ...prev,
+              [createdConn.athleteId]: createdConn,
+            }));
+          }
+        }}
+      />
     </ScoutLayout>
   );
 }

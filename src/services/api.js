@@ -108,6 +108,7 @@ export const scoutService = {
 export const connectionService = {
   sendRequest: (athleteUserId, notes) => api.post(`/api/connections/request/${athleteUserId}`, { notes }),
   respond: (connectionId, action) => api.put(`/api/connections/${connectionId}/respond`, null, { params: { action } }),
+  cancelRequest: (connectionId) => api.delete(`/api/connections/${connectionId}`),
   getMyConnections: (status) => api.get('/api/connections', { params: status ? { status } : {} }),
   getConnectionWithUser: (userId) => api.get(`/api/connections/user/${userId}`),
 };
@@ -116,6 +117,7 @@ export const messageService = {
   getConversations: () => api.get('/api/messages/conversations'),
   getMessages: (conversationId, page = 0, size = 30) => api.get(`/api/messages/conversations/${conversationId}`, { params: { page, size } }),
   sendMessage: (conversationId, content) => api.post(`/api/messages/conversations/${conversationId}`, { content }),
+  markAsRead: (conversationId) => api.put(`/api/messages/conversations/${conversationId}/read`),
 };
 
 export const userService = {
